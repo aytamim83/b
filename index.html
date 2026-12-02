@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#090d18">
   <meta name="description" content="BugNex helps programmers at every level understand bugs, trace code, and build debugging skills with transparent local analysis.">
   <title>BugNex — Programming Learning &amp; Debugging</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
@@ -46,12 +48,13 @@
         <a href="#debugger" class="visualizer-link"><span>⌁</span>Code visualizer</a>
         <a href="#challenges" data-view="challenges"><span>◇</span>Challenges</a>
         <a href="#leaderboard" data-view="leaderboard"><span>♛</span>Personal scores</a>
-        <a href="#account" data-view="account" class="auth-only"><span>⚙</span>Settings</a>
+        <a href="#settings" data-view="settings"><span>⚙</span>Settings</a>
       </nav>
       <p class="nav-label space-label">LEARN &amp; BUILD</p>
       <nav class="nav-list">
         <a href="#library" data-view="library"><span>▤</span>Error library <b class="nav-count" id="library-count">60</b></a>
         <a href="#learning" data-view="learning"><span>▧</span>Learning center</a>
+        <a href="#dsa-guide" data-view="dsa-guide"><span>▦</span>DSA guide</a>
         <a href="#playground" data-view="playground"><span>⌨</span>Playground</a>
         <a href="#history" data-view="history"><span>◷</span>Debugging history</a>
         <a href="#quiz-history" data-view="quiz-history"><span>✓</span>Quiz history</a>
@@ -112,6 +115,15 @@
             <article class="stat-card"><span class="stat-icon violet">◷</span><div><small>CODING STREAK</small><strong id="stat-coding-streak">0 Days</strong><span id="stat-coding-streak-note">Consecutive days</span></div></article>
             <article class="stat-card"><span class="stat-icon blue">⌘</span><div><small>LOCAL CODE REVIEWS</small><strong id="stat-coding-sessions">0</strong><span id="stat-coding-sessions-note">Saved in this browser</span></div></article>
           </div>
+          <article class="panel daily-challenge" id="daily-challenge" aria-live="polite">
+            <div class="daily-challenge-mark">◇</div>
+            <div class="daily-challenge-copy"><p class="eyebrow">TODAY'S PRACTICE</p><h2>Bug of the Day</h2><p id="daily-challenge-prompt">A daily debugging challenge will appear here.</p><div class="daily-challenge-meta"><span id="daily-challenge-language"></span><span id="daily-challenge-topic"></span></div></div>
+            <button class="button button-secondary" id="daily-challenge-open" type="button">Practice challenge <span>→</span></button>
+          </article>
+          <article class="panel weak-focus-panel">
+            <div class="panel-heading"><div><p class="eyebrow">PERSONALIZED FROM THIS BROWSER</p><h2>Weak Areas &amp; Next Focus</h2><p class="panel-subtitle">A local summary of review outcomes, challenge attempts, and lesson progress.</p></div><a class="text-link" href="#progression">Details <span>→</span></a></div>
+            <div id="weak-focus-overview" class="weak-focus-list"><p class="empty-state">Your next focus will appear as you work through reviews and lessons.</p></div>
+          </article>
           <div class="dashboard-grid command-grid">
             <article class="panel recent-panel reports-panel">
               <div class="panel-heading"><div><p class="eyebrow">LOCAL REVIEW HISTORY</p><h2>Recent local reviews</h2><p class="panel-subtitle">Saved in this browser</p></div></div>
@@ -188,6 +200,11 @@
               </select>
               <p id="experience-description">Start with clear syntax clues, simple explanations, and suggested next steps.</p>
             </div>
+            <div class="template-controls">
+              <label for="debug-template">Insert template</label>
+              <select id="debug-template"><option value="clean">Clean starter</option><option value="input">Input-reading starter</option><option value="loop">Loop / array starter</option></select>
+              <button class="small-button" id="debug-insert-template" type="button">Insert into debugger</button>
+            </div>
             <div class="code-input-wrap"><div class="line-gutter" id="debug-gutter" aria-hidden="true">1<br>2<br>3<br>4<br>5<br>6<br>7<br>8</div><textarea id="debug-code" maxlength="30000" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code to debug" placeholder="Paste or type your code here...">#include <stdio.h>
 
 int main() {
@@ -199,8 +216,12 @@ int main() {
 }</textarea></div>
             <label class="stdin-label" for="debug-stdin">Custom Input (stdin)<span>Optional input for scanf, cin, Scanner, or input(). Enter it in the order your program reads it.</span></label>
             <textarea class="stdin-input" id="debug-stdin" maxlength="10000" rows="4" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="For example:&#10;5&#10;10 20 30 40 50"></textarea>
+            <label class="stdin-label" for="debug-expected">Expected Output<span>Optional expected stdout for a line-by-line comparison after the run.</span></label>
+            <textarea class="stdin-input" id="debug-expected" maxlength="30000" rows="4" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Leave empty to skip comparison."></textarea>
+            <label class="compare-option"><input id="debug-ignore-trailing" type="checkbox" checked> Ignore trailing whitespace and final newlines</label>
             <div class="editor-footer"><span>⌨ &nbsp; <span id="debug-language-label">C</span> · <span id="debug-char-count">0 characters</span></span><span>Submitted code runs in Wandbox; explanations and saved history stay in this browser.</span></div>
-            <div class="debug-actions"><button class="button button-primary" id="debug-button" type="button">✦ &nbsp; Run &amp; explain code <span>→</span></button><span class="fine-print">Submitting sends code and stdin to Wandbox for execution. Do not include secrets.</span></div>
+            <div class="debug-actions"><button class="button button-primary" id="debug-button" type="button">✦ &nbsp; Run &amp; explain code <span>→</span></button><button class="button button-secondary" id="share-debugger" type="button">Copy share link</button><span class="fine-print">Submitting sends code and stdin to Wandbox. Shared links include code and input; never share secrets or passwords.</span></div>
+            <label id="share-link-fallback-wrap" class="share-link-fallback hidden" for="share-link-fallback">Clipboard unavailable — copy this link manually<input id="share-link-fallback" type="text" readonly></label>
           </div>
           <div id="debug-results" aria-live="polite"></div>
         </section>
@@ -217,6 +238,14 @@ int main() {
           <div class="learning-grid" id="learning-grid"></div>
         </section>
 
+        <section class="view-panel" id="view-dsa-guide" data-title="DSA guide">
+          <div class="page-heading"><div><p class="eyebrow">A PRACTICAL, BOOK-STYLE REFERENCE</p><h1>Data Structures &amp; Algorithms</h1><p class="lead">Read a concise guide, inspect a Python example, then step through a small trace. These examples are educational and do not execute.</p></div><span class="local-badge"><i></i> SIX CORE TOPICS</span></div>
+          <div class="dsa-layout">
+            <aside class="panel dsa-index"><p class="eyebrow">CONTENTS</p><nav id="dsa-topic-nav" aria-label="DSA guide topics"></nav></aside>
+            <div id="dsa-guide-content" aria-live="polite"></div>
+          </div>
+        </section>
+
         <section class="view-panel" id="view-challenges" data-title="Challenges">
           <div class="page-heading"><div><p class="eyebrow">DEVELOPER ARENA · PRACTICE AT YOUR PACE</p><h1>Debugging challenges</h1><p class="lead">Can you spot the bug? Build skills through level-tagged challenges; your attempts and solves stay in this browser.</p></div><div class="score-card"><span>CHALLENGES SOLVED</span><strong id="challenge-score">0</strong></div></div>
           <div id="challenge-container"></div>
@@ -226,6 +255,10 @@ int main() {
           <div class="page-heading"><div><p class="eyebrow">YOUR LOCAL DEVELOPMENT JOURNEY</p><h1>Developer progression</h1><p class="lead">Build local XP, levels, and achievements from your saved reviews, challenges, lessons, and quiz attempts.</p></div><span class="local-badge"><i></i> SAVED IN THIS BROWSER</span></div>
           <div id="progression-identity" class="panel progression-identity"><p class="empty-state">Your local progress is ready.</p></div>
           <div id="progression-level-content" class="panel progression-level-content"><p class="empty-state">Local XP and level progress appear here.</p></div>
+          <section class="panel weak-focus-panel progression-section">
+            <div class="panel-heading"><div><p class="eyebrow">PERSONALIZED FROM THIS BROWSER</p><h2>Weak Areas &amp; Next Focus</h2><p class="panel-subtitle">Actionable suggestions based on your saved reviews, attempts, and lessons.</p></div></div>
+            <div id="weak-focus-progression" class="weak-focus-list"><p class="empty-state">Your next focus will appear as you work through reviews and lessons.</p></div>
+          </section>
           <section class="panel progression-section">
             <div class="panel-heading"><div><p class="eyebrow">COLLECTED MILESTONES</p><h2>Achievements</h2><p class="panel-subtitle">Earn badges from activity saved in this browser.</p></div></div>
             <div id="progression-achievements" class="achievement-grid"><p class="empty-state">Local achievements will appear here.</p></div>
@@ -239,7 +272,7 @@ int main() {
         <section class="view-panel" id="view-playground" data-title="Playground">
           <div class="page-heading"><div><p class="eyebrow">A SAFE SPACE TO EXPERIMENT</p><h1>Code playground</h1><p class="lead">Draft a snippet, keep it handy, and copy it when you're ready.</p></div><span class="local-badge"><i></i> SAVED ON THIS DEVICE</span></div>
           <div class="notice-banner"><span>ⓘ</span><p><strong>Just so you know:</strong> this playground does not run code. It is a local editor for writing, copying, and downloading snippets safely.</p></div>
-          <div class="panel editor-panel playground-panel"><div class="editor-toolbar"><div class="editor-title"><span class="window-dots"><i></i><i></i><i></i></span><strong>playground</strong><span class="saved-state" id="playground-status">All changes saved</span></div><label class="select-wrap"><span class="sr-only">Programming language</span><select id="playground-language"><option value="c">C</option><option value="cpp">C++</option><option value="python">Python</option><option value="java">Java</option></select><b>⌄</b></label></div>
+          <div class="panel editor-panel playground-panel"><div class="editor-toolbar"><div class="editor-title"><span class="window-dots"><i></i><i></i><i></i></span><strong>playground</strong><span class="saved-state" id="playground-status">All changes saved</span></div><label class="select-wrap"><span class="sr-only">Programming language</span><select id="playground-language"><option value="c">C</option><option value="cpp">C++</option><option value="python">Python</option><option value="java">Java</option></select><b>⌄</b></label><label class="template-select"><span class="sr-only">Playground template</span><select id="playground-template"><option value="clean">Clean starter</option><option value="input">Input-reading starter</option><option value="loop">Loop / array starter</option></select></label><button class="small-button" id="playground-insert-template" type="button">Insert template</button></div>
             <div class="code-input-wrap playground-input"><div class="line-gutter" id="playground-gutter" aria-hidden="true">1<br>2<br>3<br>4<br>5<br>6<br>7<br>8</div><textarea id="playground-code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Playground code">#include &lt;stdio.h&gt;
 
 int main(void) {
@@ -247,13 +280,18 @@ int main(void) {
     return 0;
 }</textarea></div>
             <div class="editor-footer"><span>⌨ &nbsp; <span id="playground-language-label">C</span> · <span id="playground-char-count">0 characters</span></span><span>💾 &nbsp; Auto-saved locally</span></div>
-            <div class="playground-actions"><button class="button button-secondary" id="copy-code">▣ &nbsp; Copy code</button><button class="button button-secondary" id="download-code">↓ &nbsp; Download</button><button class="button button-quiet" id="clear-playground">Clear editor</button></div>
+            <div class="playground-actions"><button class="button button-secondary" id="copy-code">▣ &nbsp; Copy code</button><button class="button button-secondary" id="download-code">↓ &nbsp; Download</button><button class="button button-quiet" id="clear-playground">Clear editor</button><span class="fine-print">Ctrl/Cmd+S saves this local snippet.</span></div>
           </div>
         </section>
 
-        <section class="view-panel" id="view-account" data-title="Settings">
-          <div class="page-heading"><div><p class="eyebrow">YOUR BUGNEX ACCOUNT</p><h1>Settings</h1><p class="lead">Manage your profile and review your learning activity.</p></div></div>
-          <div id="account-content"></div>
+        <section class="view-panel" id="view-settings" data-title="Settings">
+            <div class="page-heading"><div><p class="eyebrow">YOUR LOCAL WORKSPACE</p><h1>Settings</h1><p class="lead">Manage this browser's profile and move your BugNex data between devices.</p></div><span class="local-badge"><i></i> LOCAL ONLY</span></div>
+            <article class="panel backup-panel">
+              <div class="panel-heading"><div><p class="eyebrow">PORTABLE LOCAL DATA</p><h2>Backup &amp; restore</h2><p class="panel-subtitle">Export or restore BugNex profiles, reviews, notes, snippets, settings, and learning progress from this browser.</p></div></div>
+              <div class="backup-actions"><button class="button button-secondary" id="export-backup" type="button">↓ &nbsp; Export Backup (.json)</button><button class="button button-secondary" id="import-backup" type="button">↑ &nbsp; Import Backup (.json)</button><input id="backup-file" class="sr-only" type="file" accept=".json,application/json" tabindex="-1"></div>
+              <p class="backup-warning">Backups can contain your code and local profile labels. Store the file safely; importing replaces BugNex data currently in this browser.</p>
+            </article>
+            <div id="account-content"></div>
         </section>
 
         <section class="view-panel" id="view-history" data-title="Debugging history">
@@ -331,7 +369,17 @@ int main(void) {
   <script src="js/dashboard.js"></script>
   <script src="js/history.js"></script>
   <script src="js/leaderboard.js"></script>
+  <script src="js/dsa-guide.js"></script>
   <script src="js/app.js"></script>
   <script src="js/cursor.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("service-worker.js").catch(function (error) {
+          console.warn("BugNex offline shell could not be registered.", error);
+        });
+      });
+    }
+  </script>
 </body>
 </html>

@@ -15,6 +15,11 @@ BugNex is a learning and debugging platform for beginner, intermediate, advanced
 - Challenges are tagged by experience level. Solves, quiz attempts, and personal high scores are stored locally and are never published.
 - Personal bug notes are searchable and editable in the browser, scoped to the active local email profile.
 - The playground switches language starter templates until you edit the snippet; custom code remains saved locally.
+- The debugger compares optional expected output, creates share URLs for language/code/stdin, and downloads Markdown review reports. Shared URLs include code and input, so never put secrets in them.
+- Starter templates for C, C++, Python, and Java are available in both editors. `Ctrl+Enter` / `Cmd+Enter` runs the debugger; `Ctrl+S` / `Cmd+S` saves a playground snippet.
+- Bug of the Day deterministically selects from the built-in challenge set using the local calendar day. Settings can export and restore this browser's BugNex localStorage data as JSON.
+- Weak Areas & Next Focus summarizes the active local profile's clean-run rates and detected review patterns, challenge quiz attempts, and unstarted learning topics. The DSA guide adds concise examples and step-by-step traces for arrays/two pointers, recursion, binary search, stacks/queues, linked lists, and basic sorting.
+- A small installable app shell is cached for offline use. Code execution still uses `/api/submit` when online; the service worker does not intercept that endpoint.
 
 Static hints and line explanations are generated locally in the browser without an AI service. When the user submits code, the Vercel function sends it and its stdin to Wandbox for compilation and execution. Do not submit secrets or personal data. The separate playground remains a local editor and does not execute code.
 
