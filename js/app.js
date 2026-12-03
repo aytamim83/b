@@ -194,6 +194,9 @@
     if (view === "library") renderLibrary();
     if (view === "learning") renderLearning();
     if (view === "dsa-guide" && window.BugNexDsaGuide) window.BugNexDsaGuide.load(currentRoute().query.get("topic"));
+    if (view === "code-flow" && window.BugNexCodeFlow) window.BugNexCodeFlow.load();
+    if (view === "interview-prep" && window.BugNexInterview) window.BugNexInterview.load();
+    if (view === "speed-test" && window.BugNexSpeedTest) window.BugNexSpeedTest.load();
     if (view === "challenges") renderChallenge();
     if (view === "dashboard") renderDailyChallenge();
     if (view === "dashboard" || view === "progression") renderFocusAreas();
@@ -211,9 +214,10 @@
     const text = pattern.toLowerCase();
     if (/recursion|recursive|base case/.test(text)) return "recursion";
     if (/binary search/.test(text)) return "binary-search";
-    if (/stack|queue/.test(text)) return "stack-queue";
+    if (/queue|fifo/.test(text)) return "queue";
+    if (/stack|lifo/.test(text)) return "stack";
     if (/linked list|link list/.test(text)) return "linked-list";
-    if (/sort|sorting/.test(text)) return "basic-sorting";
+    if (/sort|sorting/.test(text)) return "bubble-sort";
     if (/array|index|bound|loop|range|off.by.one/.test(text)) return "arrays-two-pointers";
     return "";
   }
@@ -561,21 +565,23 @@
     updateGutter(textarea, $("#" + gutterId), $("#" + countId));
   }
 
-  function renderCodeWalkthrough(code) {
+  function renderCodeWalkthrough(code, isBangla) {
     const sourceLines = code.split(/\r?\n/).slice(0, 200);
     let activeLine = 0;
     const truncated = code.split(/\r?\n/).length > sourceLines.length;
-    return '<article class="panel code-walkthrough"><div class="panel-heading"><div><p class="eyebrow">CODE FLOW VISUALIZER</p><h2>Step through the source</h2><p class="walkthrough-disclaimer">This source-only view does not evaluate expressions or show runtime values. See the execution result above.</p></div><span class="local-badge"><i></i> SOURCE ONLY</span></div>' +
+    return '<article class="panel code-walkthrough"><div class="panel-heading"><div><p class="eyebrow">' + (isBangla ? "CODE FLOW VISUALIZER" : "CODE FLOW VISUALIZER") + '</p><h2>' + (isBangla ? "Source line ধরে দেখুন" : "Step through the source") + '</h2><p class="walkthrough-disclaimer">' + (isBangla ? "এটি source-only view; expression execute করে না বা runtime state মাপে না। নিচের trace-ও local static ব্যাখ্যা, instrumentation নয়।" : "This source view does not execute expressions or observe runtime state; the trace above is a local static explanation, not instrumentation.") + '</p></div><span class="local-badge"><i></i> ' + (isBangla ? "STATIC" : "STATIC") + '</span></div>' +
       '<div class="walkthrough-current"><small id="walkthrough-position"></small><pre id="walkthrough-current-line"></pre></div>' +
-      '<div class="walkthrough-controls"><button class="small-button" id="walkthrough-previous" type="button">← Previous line</button><button class="small-button" id="walkthrough-next" type="button">Next line →</button></div>' +
+      '<div class="walkthrough-controls"><button class="small-button" id="walkthrough-previous" type="button">' + (isBangla ? "← আগের লাইন" : "← Previous line") + '</button><button class="small-button" id="walkthrough-next" type="button">' + (isBangla ? "পরের লাইন →" : "Next line →") + '</button></div>' +
       '<ol class="walkthrough-lines" id="walkthrough-lines">' + sourceLines.map(function (line, index) {
-        return '<li><button type="button" data-walk-line="' + index + '" aria-label="Show source line ' + (index + 1) + '">' + esc(line || " ") + '</button></li>';
-      }).join("") + '</ol>' + (truncated ? '<p class="walkthrough-disclaimer">Showing the first 200 lines to keep the visualizer responsive.</p>' : "") + '</article>';
+        return '<li><button type="button" data-walk-line="' + index + '" aria-label="' + (isBangla ? "Source line দেখান " : "Show source line ") + (index + 1) + '">' + esc(line || " ") + '</button></li>';
+      }).join("") + '</ol>' + (truncated ? '<p class="walkthrough-disclaimer">' + (isBangla ? "দ্রুততার জন্য প্রথম ২০০টি line দেখানো হচ্ছে।" : "Showing the first 200 lines to keep the visualizer responsive.") + '</p>' : "") + '</article>';
   }
 
-  function showWalkthroughLine(index, lines) {
+  function showWalkthroughLine(index, lines, isBangla) {
     const activeLine = Math.max(0, Math.min(lines.length - 1, index));
-    $("#walkthrough-position").textContent = "SOURCE LINE " + (activeLine + 1) + " OF " + lines.length + " · NO RUNTIME VALUES";
+    $("#walkthrough-position").textContent = isBangla
+      ? "SOURCE LINE " + (activeLine + 1) + " / " + lines.length + " · RUNTIME VALUE নয়"
+      : "SOURCE LINE " + (activeLine + 1) + " OF " + lines.length + " · NO RUNTIME VALUES";
     $("#walkthrough-current-line").textContent = lines[activeLine] || " ";
     $$("#walkthrough-lines li").forEach(function (item, itemIndex) {
       item.classList.toggle("active", itemIndex === activeLine);
@@ -587,44 +593,166 @@
     return activeLine;
   }
 
-  function renderAnalysisResult(result, code, language) {
+  function renderTraceSummary(structure, isBangla) {
+    const items = structure.lineByLine || [];
+    if (!items.length) return "";
+    return '<section class="panel trace-summary"><div class="panel-heading"><div><p class="eyebrow">' + (isBangla ? "৪. LINE-BY-LINE WALKTHROUGH & LOGIC CHECK" : "4. LINE-BY-LINE WALKTHROUGH & LOGIC CHECK") + '</p><h2>' + (isBangla ? "Execution flow ও state পরিবর্তন" : "Execution flow and state changes") + '</h2><p class="walkthrough-disclaimer">' + (isBangla ? "নিচের trace source pattern থেকে নির্ধারিত; এটি runtime instrumentation নয়। Input-নির্ভর value অনুমান করা হয়নি।" : "This trace is inferred from source patterns, not runtime instrumentation. Input-dependent values are not guessed.") + '</p></div><span class="local-badge"><i></i> LOCAL TRACE</span></div><ol class="trace-lines">' +
+      items.slice(0, 200).map(function (item) {
+        return '<li><span class="line-number">' + (isBangla ? "লাইন " : "Line ") + item.lineNumber + '</span><code>' + esc(item.code) + '</code><p>' + esc(isBangla ? item.traceBangla : item.trace) + '</p></li>';
+      }).join("") + '</ol>' + (items.length > 200 ? '<p class="walkthrough-disclaimer">' + (isBangla ? "প্রথম ২০০টি active line দেখানো হয়েছে।" : "Showing the first 200 active lines.") + '</p>' : "") + '</section>';
+  }
+
+  function renderAnalysisResult(result, code, language, execution, reportData, structure) {
     const output = $("#debug-results");
     const isBangla = getStoredValue(KEYS.explanation) === "bn";
-    const findings = result.findings;
+    const findings = result.findings.slice();
+    if (execution && execution.status === "error" && !findings.length) {
+      findings.push({
+        line: 1,
+        title: "Execution failed",
+        level: "beginner",
+        certainty: "detected",
+        explanation: "The run failed, but its output did not contain a diagnostic this local rule set recognizes.",
+        suggestion: "Read the raw output below, start with the first error, and inspect that source line plus the line before it.",
+        banglaExplanation: "Program চালাতে ব্যর্থ হয়েছে, কিন্তু output-এ এই local নিয়মে চেনা diagnostic নেই।",
+        banglaSuggestion: "নিচের raw output পড়ুন, প্রথম error থেকে শুরু করুন এবং সেই line ও আগের line পরীক্ষা করুন।",
+        details: {
+          diagnosis: "The run failed, but no recognized compiler/runtime pattern or source location was available.",
+          concept: "A diagnostic is a clue rather than a complete explanation. Some compilers, runtimes, and execution limits use messages this local checker cannot classify.",
+          fix: "Use the raw execution output below, inspect the first reported location, then rerun after one focused change.",
+          before: code.split(/\r?\n/)[0] || "",
+          after: "Inspect the first raw diagnostic and the nearby source.",
+          bangla: [
+            "Program ব্যর্থ হয়েছে, কিন্তু চেনা compiler/runtime pattern বা source location পাওয়া যায়নি।",
+            "Diagnostic একটি সূত্র, পূর্ণ ব্যাখ্যা নয়। কিছু compiler, runtime বা execution limit-এর message এই local checker শ্রেণিবদ্ধ করতে পারে না।",
+            "নিচের raw output পড়ুন, প্রথম reported location পরীক্ষা করুন, তারপর একটি নির্দিষ্ট পরিবর্তন করে আবার চালান।"
+          ]
+        }
+      });
+    }
+    const comparison = execution && reportData && reportData.compareExpected && execution.status === "success"
+      ? compareExpectedOutput(execution.output || "", reportData.expectedOutput || "", reportData.ignoreTrailing)
+      : null;
+    if (comparison && !comparison.passed) {
+      const mismatch = {
+        line: comparison.line,
+        title: "Expected output mismatch",
+        level: "beginner",
+        certainty: "detected",
+        explanation: "The first difference is on output line " + comparison.line + ". Compare the values and the code path that produced this line.",
+        suggestion: "Trace the expression that prints this line, verify input and branch conditions, then compare formatting and whitespace.",
+        banglaExplanation: "প্রথম অমিল output-এর " + comparison.line + " নম্বর লাইনে। এই লাইন তৈরি করা value এবং code path তুলনা করুন।",
+        banglaSuggestion: "এই লাইন print করা expression অনুসরণ করুন, input ও branch condition যাচাই করুন, তারপর formatting ও whitespace মিলিয়ে দেখুন।",
+        details: {
+          diagnosis: "Expected and actual output differ first at line " + comparison.line + ". Expected: " + comparison.expected + " · Actual: " + comparison.actual + ".",
+          concept: "A successful run only proves the program completed; it does not prove its logic matches the intended result. The first differing output line is the earliest observable symptom, not always the original cause.",
+          fix: "Trace the input and branch/calculation that produced this line. Check boundary conditions, integer arithmetic, and formatting before changing code.",
+          before: "Expected: " + comparison.expected + "\nActual:   " + comparison.actual,
+          after: "Update the responsible logic so output line " + comparison.line + " matches the intended result.",
+          bangla: [
+            "Expected ও actual output প্রথমবার " + comparison.line + " নম্বর লাইনে আলাদা। Expected: " + comparison.expected + " · Actual: " + comparison.actual + "।",
+            "Program সফলভাবে শেষ হওয়া মানেই logic সঠিক নয়। প্রথম ভিন্ন output হলো চোখে দেখা প্রথম লক্ষণ, মূল কারণ নাও হতে পারে।",
+            "এই line তৈরি করা input, branch ও calculation অনুসরণ করুন। Code বদলানোর আগে boundary, integer arithmetic এবং formatting যাচাই করুন।"
+          ]
+        }
+      };
+      const selectedLevel = $("#experience-level").value;
+      if (selectedLevel === "beginner") {
+        mismatch.details.diagnosis += " The output line is where the difference becomes visible; the incorrect value may have been produced earlier in the program.";
+        mismatch.details.concept += " Output comparison checks visible results, not whether the program's internal steps were correct.";
+        mismatch.details.bangla[0] += " Output line-এ অমিলটি দেখা যায়; ভুল value program-এর আগের কোনো ধাপে তৈরি হতে পারে।";
+        mismatch.details.bangla[1] += " তুলনাটি শুধু দেখা output মাপে, ভেতরের প্রতিটি ধাপ সঠিক কি না নয়।";
+      } else if (selectedLevel === "advanced" || selectedLevel === "professional") {
+        mismatch.details.diagnosis = "First stdout divergence at line " + comparison.line + "; inspect the upstream expression and branch.";
+        mismatch.details.concept = "The earliest output difference is an observable symptom, not necessarily the root cause.";
+        mismatch.details.bangla[0] = "stdout-এর প্রথম অমিল line " + comparison.line + "; upstream expression ও branch পরীক্ষা করুন।";
+        mismatch.details.bangla[1] = "প্রথম output পার্থক্যটি দৃশ্যমান symptom; root cause নাও হতে পারে।";
+      }
+      findings.unshift(mismatch);
+    }
+    const partLabels = isBangla
+      ? ["১. কী ভুল হয়েছে", "২. কেন এমন হয়েছে", "৩. কীভাবে ঠিক করবেন", "৪. আগে ও পরে"]
+      : ["1. What Went Wrong", "2. Why This Happens", "3. How to Fix It", "4. Before / After"];
+    const explanationDepth = getStoredValue("bugnex-explanation-depth") || "detailed";
     const findingCards = findings.map(function (finding) {
       const banglaMode = isBangla;
       const certainty = finding.certainty === "detected"
         ? (banglaMode ? "DETECTED PATTERN · নিয়মে ধরা পড়েছে" : "DETECTED PATTERN")
         : (banglaMode ? "POTENTIAL ISSUE · সম্ভাব্য সমস্যা" : "POTENTIAL ISSUE");
-      return '<article class="finding-card panel ' + (finding.certainty === "detected" ? "finding-detected" : "finding-potential") + '"><div class="finding-marker"><span>!</span><small>LINE ' + finding.line + '</small></div><div><div class="finding-status">' + certainty + ' · ' + esc(finding.level.toUpperCase()) + '</div><h3>' + esc(finding.title) + '</h3><p>' + esc(banglaMode ? finding.banglaExplanation : finding.explanation) + '</p><div class="suggestion"><strong>' + (banglaMode ? "পরামর্শ" : "SUGGESTION") + '</strong><span>' + esc(banglaMode ? finding.banglaSuggestion : finding.suggestion) + '</span>' + (finding.replacement ? '<code>' + esc(finding.replacement.trim()) + '</code>' : "") + '</div></div></article>';
+      const details = finding.details || {
+        diagnosis: finding.explanation,
+        concept: "This local rule is a heuristic signal; surrounding code and actual inputs determine whether it is a bug.",
+        fix: finding.suggestion,
+        before: code.split(/\r?\n/)[finding.line - 1] || "",
+        after: finding.replacement || finding.suggestion,
+        bangla: [finding.banglaExplanation, "এই local নিয়মটি heuristic signal; আশপাশের code ও input দেখে নিশ্চিত হতে হবে।", finding.banglaSuggestion]
+      };
+      const localized = banglaMode ? details.bangla : [details.diagnosis, details.concept, details.fix];
+      const before = details.before || code.split(/\r?\n/)[finding.line - 1] || "";
+      const sourceLine = code.split(/\r?\n/)[finding.line - 1] || "";
+      const labels = banglaMode
+        ? ["শ্রেণি", "সম্ভাব্য প্রভাব", "সঠিক source line", "Root cause", "Deep technical explanation", "ভেতরে কী ঘটে", "সাধারণ ভুল ধারণা", "সংশোধিত code", "আগে বনাম পরে", "বিকল্প সমাধান", "প্রতিরোধের উপায়", "সম্পর্কিত ধারণা"]
+        : ["Issue type", "Severity", "Exact source line", "Root cause", "Deep technical explanation", "What happens internally", "Common misconception", "Corrected code", "Before vs After", "Alternative solution", "Prevention tips", "Related concept"];
+      const fullText = banglaMode
+        ? [details.banglaIssueType || "সম্ভাব্য pattern", details.banglaSeverity || "প্রভাব নিশ্চিত নয়", sourceLine || "Source line পাওয়া যায়নি", details.bangla[0] || finding.banglaExplanation, details.bangla[1] || "এটি heuristic; সম্পূর্ণ compiler বা runtime বিশ্লেষণ নয়।", details.banglaInternal || "এই local check পূর্ণ execution path জানে না।", details.banglaMisconception || "এটি সাধারণ শেখার ভুল হতে পারে; আপনার উদ্দেশ্য সম্পর্কে অনুমান নয়।", details.banglaCorrected || "নিরাপদ correction নির্ধারণ করা যায়নি।", (before || "(খালি)") + "\n→\n" + (finding.replacement || details.bangla[2] || "কোনো automatic rewrite নেই"), details.banglaAlternative || "আলাদা বিকল্প নিশ্চিত করা যায়নি।", details.banglaPrevention || finding.banglaSuggestion, details.banglaRelatedConcept || finding.title]
+        : [details.issueType || "Pattern review", details.severity || "Impact not confirmed", sourceLine || "(source line unavailable)", details.diagnosis || finding.explanation, details.concept || "This local heuristic is not a full language analysis.", details.internal || "The local rule cannot prove the complete execution path.", details.misconception || "This is a common learning pitfall, not an assumption about your intent.", details.corrected || "No safe automatic correction can be inferred.", (before || "(empty)") + "\n→\n" + (finding.replacement || details.after || "No automatic rewrite suggested"), details.alternative || "No distinct alternative is asserted for this finding.", details.prevention || finding.suggestion, details.relatedConcept || finding.title];
+      if (explanationDepth === "expert") {
+        fullText[4] += " " + (banglaMode ? details.banglaExpert || "" : details.expert || "");
+      }
+      const expanded = explanationDepth === "quick" ? "" : " open";
+      const findingTitle = finding.title === "Expected output mismatch" && banglaMode ? "প্রত্যাশিত output-এর সঙ্গে অমিল" : finding.title;
+      const lineLabel = finding.title === "Expected output mismatch"
+        ? (banglaMode ? "আউটপুট লাইন" : "OUTPUT LINE")
+        : (banglaMode ? "লাইন" : "LINE");
+      return '<article class="finding-card deep-card panel ' + (finding.certainty === "detected" ? "finding-detected" : "finding-potential") + '"><div class="finding-marker"><span>!</span><small>' + lineLabel + ' ' + finding.line + '</small></div><div class="deep-card-content"><div class="finding-status">' + certainty + ' · ' + esc(finding.level.toUpperCase()) + ' · ' + esc(banglaMode ? details.banglaIssueType || details.issueType || "সম্ভাব্য pattern" : details.issueType || "Pattern review") + ' · ' + esc(banglaMode ? details.banglaSeverity || details.severity || "প্রভাব নিশ্চিত নয়" : details.severity || "Impact not confirmed") + '</div><h3>' + esc(findingTitle) + '</h3>' +
+        '<section class="deep-part"><h4>' + (banglaMode ? "মূল কারণ" : "Root cause") + '</h4><p>' + esc(localized[0]) + '</p><code class="finding-source-line">' + esc(sourceLine || "(source line unavailable)") + '</code></section>' +
+        '<section class="deep-part"><h4>' + partLabels[2] + '</h4><p>' + esc(localized[2]) + '</p></section>' +
+        '<details class="finding-full-details"' + expanded + '><summary>' + (banglaMode ? "সম্পূর্ণ technical explanation দেখুন" : "Show complete technical explanation") + '</summary>' +
+        fullText.map(function (value, index) {
+          if (index === 2 || index === 7 || index === 8) return '<section class="explanation-field"><h4>' + labels[index] + '</h4><pre><code>' + esc(value) + '</code></pre></section>';
+          return '<section class="explanation-field"><h4>' + labels[index] + '</h4><p>' + esc(value) + '</p></section>';
+        }).join("") + '</details></div></article>';
     }).join("");
-    const heading = findings.length
-      ? (isBangla ? findings.length + "টি pattern review করুন" : findings.length + (findings.length === 1 ? " possible issue to review" : " possible issues to review"))
-      : (isBangla ? "পরিচিত কোনো pattern মেলেনি" : "No common patterns found");
-    output.innerHTML = '<div class="results-heading"><div><p class="eyebrow">LOCAL RULE-BASED CHECK</p><h2>' + heading + '</h2><p>' + (isBangla ? "এগুলো heuristic hint, compiler diagnostic নয়। execution result নিচে দেখুন।" : "Heuristic hints, not compiler diagnostics. See the execution result below.") + '</p></div><div class="explanation-language" role="group" aria-label="Explanation language"><button type="button" data-explanation-language="en" aria-pressed="' + (!isBangla) + '">English</button><button type="button" data-explanation-language="bn" aria-pressed="' + isBangla + '">বাংলা</button></div></div>' +
-      (findings.length ? '<div class="finding-list">' + findingCards + '</div>' : '<div class="panel clean-result"><span>✦</span><div><strong>' + (isBangla ? "কোনো পরিচিত সমস্যা চোখে পড়েনি।" : "Nothing obvious jumped out.") + '</strong><p>' + (isBangla ? "এই সীমিত checker সব bug ধরতে পারে না। পরিষ্কার ফল মানেই code সঠিক বা নিরাপদ—এমন নয়।" : "This limited checker cannot find every bug. A clean result does not guarantee that code compiles, behaves correctly, or is secure.") + '</p></div></div>') +
+    const issueCount = findings.filter(function (finding) { return finding.title !== "Expected output mismatch"; }).length;
+    const hasOutputMismatch = findings.length !== issueCount;
+    const heading = hasOutputMismatch
+      ? (isBangla
+        ? (issueCount ? issueCount + "টি issue এবং expected output-এর অমিল" : "Expected output-এর সঙ্গে অমিল")
+        : (issueCount ? issueCount + (issueCount === 1 ? " possible issue plus an output mismatch" : " possible issues plus an output mismatch") : "Output differs from expected"))
+      : (findings.length
+        ? (isBangla ? findings.length + "টি pattern review করুন" : findings.length + (findings.length === 1 ? " possible issue to review" : " possible issues to review"))
+        : (isBangla ? "পরিচিত কোনো pattern মেলেনি" : "No common patterns found"));
+    output.innerHTML = '<div class="results-heading"><div><p class="eyebrow">LOCAL RULE-BASED CHECK</p><h2>' + heading + '</h2><p>' + (isBangla ? "Static finding-গুলো heuristic; চেনা compiler/runtime diagnostic-ও ব্যাখ্যা করা হয়। নিচে execution result দেখুন।" : "Static findings are heuristics; recognized compiler/runtime diagnostics are also explained. See the execution result below.") + '</p></div><div class="explanation-toolbar"><label>Explanation depth<select id="explanation-depth"><option value="quick"' + (explanationDepth === "quick" ? " selected" : "") + '>Quick Explanation</option><option value="detailed"' + (explanationDepth === "detailed" ? " selected" : "") + '>Detailed Explanation</option><option value="expert"' + (explanationDepth === "expert" ? " selected" : "") + '>Expert Explanation</option></select></label><div class="explanation-language" role="group" aria-label="Explanation language"><button type="button" data-explanation-language="en" aria-pressed="' + (!isBangla) + '">English</button><button type="button" data-explanation-language="bn" aria-pressed="' + isBangla + '">বাংলা</button></div></div></div>' +
+      (findings.length ? '<div class="finding-list">' + findingCards + '</div>' : '<article class="panel clean-result deep-card"><span>✦</span><div><strong>' + (isBangla ? "পরিচিত কোনো সমস্যা চোখে পড়েনি।" : "Nothing obvious jumped out.") + '</strong><section class="deep-part"><h4>' + partLabels[0] + '</h4><p>' + (isBangla ? "স্থানীয় checker পরিচিত কোনো issue pattern পায়নি; এটি correctness-এর নিশ্চয়তা নয়।" : "The local checker found no known issue pattern; this is not a correctness guarantee.") + '</p></section><section class="deep-part"><h4>' + partLabels[1] + '</h4><p>' + (isBangla ? "Heuristic নিয়ম সব language feature, input বা execution path বিশ্লেষণ করতে পারে না।" : "Heuristic rules cannot analyze every language feature, input, or execution path.") + '</p></section><section class="deep-part"><h4>' + partLabels[2] + '</h4><p>' + (isBangla ? "কোনো automatic fix প্রস্তাব নেই। boundary input এবং প্রত্যাশিত output দিয়ে পরীক্ষা করুন।" : "No automatic fix is suggested. Test boundary inputs and compare against an expected result.") + '</p></section><section class="deep-part"><h4>' + partLabels[3] + '</h4><p>' + (isBangla ? "Before: বর্তমান code · After: কোনো পরিবর্তন নয়; আরও পরীক্ষা চালান।" : "Before: current code · After: no change proposed; run additional tests.") + '</p></section></div></article>') +
       (result.correctedCode ? '<div class="panel corrected-panel"><div class="corrected-heading"><div><strong>Possible line edits</strong><p>Review carefully; this suggestion only applies the simple fixes shown above.</p></div><button class="small-button" id="copy-corrected">▣ Copy suggestion</button></div><pre><code>' + esc(result.correctedCode) + '</code></pre></div>' : "") +
-      renderCodeWalkthrough(code);
+      (structure ? renderTraceSummary(structure, isBangla) : "") + renderCodeWalkthrough(code, isBangla);
     $$(".explanation-language button", output).forEach(function (button) {
       button.addEventListener("click", function () {
         setStoredValue(KEYS.explanation, button.dataset.explanationLanguage);
-        renderAnalysisResult(result, code, language);
+        renderAnalysisResult(result, code, language, execution, reportData, structure);
+        if (execution) renderExecutionResult(execution, structure, reportData, button.dataset.explanationLanguage === "bn");
       });
+    });
+    const depthSelect = $("#explanation-depth", output);
+    depthSelect.addEventListener("change", function () {
+      setStoredValue("bugnex-explanation-depth", depthSelect.value);
+      renderAnalysisResult(result, code, language, execution, reportData, structure);
+      if (execution) renderExecutionResult(execution, structure, reportData, getStoredValue(KEYS.explanation) === "bn");
     });
     const copyButton = $("#copy-corrected");
     if (copyButton) copyButton.addEventListener("click", function () { copyText(result.correctedCode, "Suggested code copied."); });
 
     const sourceLines = code.split(/\r?\n/).slice(0, 200);
-    let currentLine = showWalkthroughLine(0, sourceLines);
+    let currentLine = showWalkthroughLine(0, sourceLines, isBangla);
     $("#walkthrough-previous").addEventListener("click", function () {
-      currentLine = showWalkthroughLine(currentLine - 1, sourceLines);
+      currentLine = showWalkthroughLine(currentLine - 1, sourceLines, isBangla);
     });
     $("#walkthrough-next").addEventListener("click", function () {
-      currentLine = showWalkthroughLine(currentLine + 1, sourceLines);
+      currentLine = showWalkthroughLine(currentLine + 1, sourceLines, isBangla);
     });
     $("#walkthrough-lines").addEventListener("click", function (event) {
       const button = event.target.closest("[data-walk-line]");
-      if (button) currentLine = showWalkthroughLine(Number(button.dataset.walkLine), sourceLines);
+      if (button) currentLine = showWalkthroughLine(Number(button.dataset.walkLine), sourceLines, isBangla);
     });
   }
 
@@ -664,25 +792,25 @@
     };
   }
 
-  function addOutputComparison(panel, execution, reportData) {
+  function addOutputComparison(panel, execution, reportData, isBangla) {
     if (!reportData || !reportData.compareExpected) return;
     const section = document.createElement("section");
     section.className = "output-comparison";
     if (execution.status !== "success") {
-      addTextElement(section, "span", "comparison-badge comparison-unavailable", "NOT COMPARED");
-      addTextElement(section, "p", "", "Expected output was not checked because execution did not complete successfully.");
+      addTextElement(section, "span", "comparison-badge comparison-unavailable", isBangla ? "তুলনা হয়নি" : "NOT COMPARED");
+      addTextElement(section, "p", "", isBangla ? "Program সফলভাবে শেষ হয়নি, তাই expected output পরীক্ষা করা যায়নি।" : "Expected output was not checked because execution did not complete successfully.");
     } else {
       const comparison = compareExpectedOutput(execution.output || "", reportData.expectedOutput || "", reportData.ignoreTrailing);
-      addTextElement(section, "span", "comparison-badge " + (comparison.passed ? "comparison-pass" : "comparison-mismatch"), comparison.passed ? "PASS" : "MISMATCH");
+      addTextElement(section, "span", "comparison-badge " + (comparison.passed ? "comparison-pass" : "comparison-mismatch"), comparison.passed ? (isBangla ? "মিলেছে" : "PASS") : (isBangla ? "অমিল" : "MISMATCH"));
       if (!comparison.passed) {
-        addTextElement(section, "h3", "", "First difference · line " + comparison.line);
+        addTextElement(section, "h3", "", (isBangla ? "প্রথম অমিল · লাইন " : "First difference · line ") + comparison.line);
         const detail = document.createElement("div");
         detail.className = "comparison-details";
-        addTextElement(detail, "p", "", "Expected: " + comparison.expected);
-        addTextElement(detail, "p", "", "Actual: " + comparison.actual);
+        addTextElement(detail, "p", "", (isBangla ? "প্রত্যাশিত: " : "Expected: ") + comparison.expected);
+        addTextElement(detail, "p", "", (isBangla ? "প্রকৃত: " : "Actual: ") + comparison.actual);
         section.appendChild(detail);
       } else {
-        addTextElement(section, "p", "", "Program output matches the expected output.");
+        addTextElement(section, "p", "", isBangla ? "Program output expected output-এর সঙ্গে মিলে গেছে।" : "Program output matches the expected output.");
       }
     }
     panel.appendChild(section);
@@ -744,32 +872,44 @@
     toast("Debug report downloaded.");
   }
 
-  function renderExecutionResult(execution, structure, reportData) {
+  function renderExecutionResult(execution, structure, reportData, isBangla) {
+    isBangla = Boolean(isBangla);
     const panel = document.createElement("section");
     panel.className = "panel execution-result" + (execution.status === "error" ? " execution-error" : "");
-    const errorTitle = execution.requestError ? "Submission failed" : "Compiler or runtime error";
+    const errorTitle = execution.requestError
+      ? (isBangla ? "Submission ব্যর্থ হয়েছে" : "Submission failed")
+      : (isBangla ? "Compiler বা runtime error" : "Compiler or runtime error");
     panel.setAttribute("aria-label", execution.status === "error" ? errorTitle : "Execution result");
     if (execution.status === "error") panel.setAttribute("role", "alert");
 
-    addTextElement(panel, "h2", "", execution.status === "error" ? errorTitle : "Program output");
+    addTextElement(panel, "h2", "", execution.status === "error" ? errorTitle : (isBangla ? "Program output" : "Program output"));
     const output = document.createElement("pre");
     const outputCode = document.createElement("code");
     outputCode.textContent = execution.output || (execution.status === "success" ? "(Program completed with no output.)" : "The program did not complete successfully.");
     output.appendChild(outputCode);
     panel.appendChild(output);
 
-    addOutputComparison(panel, execution, reportData);
+    addOutputComparison(panel, execution, reportData, isBangla);
 
     if (execution.status === "success" && structure) {
       const mainSection = document.createElement("section");
       mainSection.className = "main-lines";
-      addTextElement(mainSection, "h3", "", "Main Logic Lines");
+      addTextElement(mainSection, "h3", "", isBangla ? "মূল logic-এর line" : "Main Logic Lines");
       if (structure.mainLines.length) {
         structure.mainLines.forEach(function (item) {
           const line = document.createElement("article");
           line.className = "main-line-item";
-          addTextElement(line, "code", "", "Line " + item.lineNumber + ": " + item.code);
-          addTextElement(line, "p", "", item.reason);
+          addTextElement(line, "code", "", (isBangla ? "লাইন " : "Line ") + item.lineNumber + ": " + item.code);
+          const reasonTranslations = {
+            "This decision controls which path the program follows.": "এই decision ঠিক করে program কোন path অনুসরণ করবে।",
+            "This loop controls how often a central operation is repeated.": "এই loop নির্ধারণ করে মূল operation কতবার পুনরাবৃত্তি হবে।",
+            "This produces the function's result, which is central to its purpose.": "এই return function-এর ফল দেয়, যা এর কাজের মূল অংশ।",
+            "This calculation updates a value used by the program's logic.": "এই calculation program-এর logic-এ ব্যবহৃত value পরিবর্তন করে।",
+            "This presents the program's result or an important message.": "এটি program-এর ফল বা গুরুত্বপূর্ণ message দেখায়।",
+            "This obtains input that drives the program's behavior.": "এটি program-এর আচরণ নির্ধারণে ব্যবহৃত input নেয়।",
+            "This recursive call applies the function again to continue solving the problem.": "সমস্যা সমাধান চালিয়ে যেতে এই recursive call function-টিকে আবার প্রয়োগ করে।"
+          };
+          addTextElement(line, "p", "", isBangla ? reasonTranslations[item.reason] || "এই line program-এর মূল আচরণে অবদান রাখে।" : item.reason);
           mainSection.appendChild(line);
         });
       } else {
@@ -779,13 +919,13 @@
 
       const breakdown = document.createElement("section");
       breakdown.className = "line-breakdown";
-      addTextElement(breakdown, "h3", "", "Line-by-Line Explanation");
+      addTextElement(breakdown, "h3", "", isBangla ? "প্রতি line-এর ব্যাখ্যা" : "Line-by-Line Explanation");
       const list = document.createElement("ol");
       structure.lineByLine.forEach(function (item) {
         const row = document.createElement("li");
-        addTextElement(row, "span", "line-number", "Line " + item.lineNumber);
+        addTextElement(row, "span", "line-number", (isBangla ? "লাইন " : "Line ") + item.lineNumber);
         addTextElement(row, "code", "", item.code);
-        addTextElement(row, "p", "", item.explanation);
+        addTextElement(row, "p", "", isBangla ? item.traceBangla : item.trace);
         list.appendChild(row);
       });
       breakdown.appendChild(list);
@@ -826,23 +966,31 @@
       const mode = $("#experience-level").value;
       const result = window.CodeBugDebugger.analyze(code, language, mode);
       const structure = window.CodeBugDebugger.analyzeCodeStructure(code, language);
-      renderAnalysisResult(result, code, language);
-      renderExecutionResult({ status: "success", output: row.execution_output || "" }, structure, {
+      const execution = { status: "success", output: row.execution_output || "" };
+      const restoredReport = {
         language: language, code: code, stdin: stdin, findings: result.findings,
         compareExpected: $("#debug-expected").value.length > 0,
         expectedOutput: $("#debug-expected").value,
         ignoreTrailing: $("#debug-ignore-trailing").checked
-      });
+      };
+      renderAnalysisResult(result, code, language, execution, restoredReport, structure);
+      renderExecutionResult(execution, structure, restoredReport, getStoredValue(KEYS.explanation) === "bn");
     } else {
-      renderExecutionResult({
+      const execution = {
         status: "error",
         output: row.execution_output || row.error_explanations || "This saved run ended with an error."
-      }, null, {
+      };
+      const result = window.CodeBugDebugger.analyze(code, language, $("#experience-level").value, execution.output);
+      const structure = window.CodeBugDebugger.analyzeCodeStructure(code, language);
+      const restoredReport = {
         language: language, code: code, stdin: stdin, findings: [],
         compareExpected: $("#debug-expected").value.length > 0,
         expectedOutput: $("#debug-expected").value,
         ignoreTrailing: $("#debug-ignore-trailing").checked
-      });
+      };
+      restoredReport.findings = result.findings;
+      renderAnalysisResult(result, code, language, execution, restoredReport, structure);
+      renderExecutionResult(execution, structure, restoredReport, getStoredValue(KEYS.explanation) === "bn");
     }
 
     if (location.hash !== "#debugger") location.hash = "debugger";
@@ -950,8 +1098,12 @@
         throw new Error(execution.message || "Code submission failed (HTTP " + response.status + ").");
       }
       if (execution.status === "error") {
-        renderExecutionResult(execution, null, reportData);
-        saveDebuggingReview(code, language, stdin, [], execution);
+        const structure = window.CodeBugDebugger.analyzeCodeStructure(code, language);
+        const result = window.CodeBugDebugger.analyze(code, language, mode, execution.output || "");
+        reportData.findings = result.findings;
+        renderAnalysisResult(result, code, language, execution, reportData, structure);
+        renderExecutionResult(execution, structure, reportData, getStoredValue(KEYS.explanation) === "bn");
+        saveDebuggingReview(code, language, stdin, result.findings, execution);
         reviewSaveStarted = true;
         toast("The program did not run successfully. See the error output.", "warning");
         return;
@@ -963,8 +1115,8 @@
       const structure = window.CodeBugDebugger.analyzeCodeStructure(code, language);
       const result = window.CodeBugDebugger.analyze(code, language, mode);
       reportData.findings = result.findings;
-      renderAnalysisResult(result, code, language);
-      renderExecutionResult(execution, structure, reportData);
+      renderAnalysisResult(result, code, language, execution, reportData, structure);
+      renderExecutionResult(execution, structure, reportData, getStoredValue(KEYS.explanation) === "bn");
       const summary = readGrowthSummary();
       summary.reviews = (Number(summary.reviews) || 0) + 1;
       summary.languages = summary.languages && typeof summary.languages === "object" ? summary.languages : {};
@@ -977,7 +1129,7 @@
       reviewSaveStarted = true;
     } catch (error) {
       const message = error && error.message ? error.message : "Could not submit or analyze this code.";
-      renderExecutionResult({ status: "error", output: message, requestError: true }, null, reportData);
+      renderExecutionResult({ status: "error", output: message, requestError: true }, null, reportData, getStoredValue(KEYS.explanation) === "bn");
       if (!reviewSaveStarted) {
         saveDebuggingReview(code, language, stdin, [], { status: "error", output: message });
       }

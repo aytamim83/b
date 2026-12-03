@@ -1,4 +1,4 @@
-const CACHE_NAME = "bugnex-shell-v3";
+const CACHE_NAME = "bugnex-shell-v8";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -6,7 +6,7 @@ const APP_SHELL = [
   "./icon.svg",
   "./css/style.css",
   "./js/database.js",
-  "./js/debugger.js",
+  "./js/debugger.js?v=8",
   "./js/challenges.js",
   "./js/supabase.js",
   "./js/auth.js",
@@ -16,6 +16,9 @@ const APP_SHELL = [
   "./js/history.js",
   "./js/leaderboard.js",
   "./js/dsa-guide.js",
+  "./js/code-flow.js",
+  "./js/interview-prep.js",
+  "./js/coding-speed-test.js",
   "./js/app.js",
   "./js/cursor.js"
 ];

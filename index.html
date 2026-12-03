@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <div class="developer-ribbon">DEVELOPED BY <strong>TAMIM</strong></div>
   <svg class="ambient-circuit" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <g fill="none" stroke="url(#circuit-gradient)" stroke-width="1">
       <path d="M1060 0v92h-84v68h-92v100h-82" />
@@ -55,6 +56,9 @@
         <a href="#library" data-view="library"><span>▤</span>Error library <b class="nav-count" id="library-count">60</b></a>
         <a href="#learning" data-view="learning"><span>▧</span>Learning center</a>
         <a href="#dsa-guide" data-view="dsa-guide"><span>▦</span>DSA guide</a>
+        <a href="#code-flow" data-view="code-flow"><span>⌁</span>Code flow lab</a>
+        <a href="#interview-prep" data-view="interview-prep"><span>◈</span>Interview preparation</a>
+        <a href="#speed-test" data-view="speed-test"><span>⌨</span>Coding speed test</a>
         <a href="#playground" data-view="playground"><span>⌨</span>Playground</a>
         <a href="#history" data-view="history"><span>◷</span>Debugging history</a>
         <a href="#quiz-history" data-view="quiz-history"><span>✓</span>Quiz history</a>
@@ -188,7 +192,7 @@
         </section>
 
         <section class="view-panel" id="view-debugger" data-title="Code debugger">
-          <div class="page-heading"><div><p class="eyebrow">YOUR PATIENT, PRACTICAL CODE REVIEWER</p><h1>Code debugger</h1><p class="lead">Run C, C++, Java, or Python through Wandbox, then review rule-based hints and a local line-by-line explanation. Choose an email profile to save reviews in this browser.</p></div><span class="local-badge"><i></i> RULE-BASED REVIEW</span></div>
+          <div class="page-heading"><div><p class="eyebrow">YOUR PATIENT, PRACTICAL CODE REVIEWER</p><h1>Code debugger</h1><p class="lead">Run C, C++, Java, or Python through Wandbox, then explore four-part local explanations, output checks, and a line-by-line logic trace. Choose an email profile to save reviews in this browser.</p></div><span class="local-badge"><i></i> RULE-BASED REVIEW</span></div>
           <div class="panel editor-panel"><div class="editor-toolbar"><div class="editor-title"><span class="window-dots"><i></i><i></i><i></i></span><strong>Bug Detective</strong><span class="unsaved">•</span></div><label class="select-wrap"><span class="sr-only">Programming language</span><select id="debug-language"><option value="c">C</option><option value="cpp">C++</option><option value="python">Python</option><option value="java">Java</option></select><b>⌄</b></label><button class="small-button" id="clear-debugger">Clear</button></div>
             <div class="experience-controls">
               <label for="experience-level">Experience level</label>
@@ -226,6 +230,52 @@ int main() {
           <div id="debug-results" aria-live="polite"></div>
         </section>
 
+        <section class="view-panel" id="view-code-flow" data-title="Code flow lab">
+          <div class="page-heading"><div><p class="eyebrow">SAFE, BOUNDED STATIC TRACING</p><h1>Code flow lab</h1><p class="lead">Step through a deliberately small, safe subset of C, C++, Python, and Java. BugNex never executes your source here; unsupported syntax is reported instead of guessed.</p></div><span class="local-badge"><i></i> NO CODE EXECUTION</span></div>
+          <div class="notice-banner"><span>ⓘ</span><p><strong>Trace scope:</strong> literal arithmetic, variables, arrays/lists, simple conditions, bounded loops, basic array push/pop, and simple functions are supported. This is not a compiler or full language interpreter. Unknown values, unsupported syntax, loops over 100 iterations, or traces over 500 steps stop the trace.</p></div>
+          <article class="panel flow-editor">
+            <div class="editor-toolbar"><div class="editor-title"><span class="window-dots"><i></i><i></i><i></i></span><strong>Static trace source</strong></div><label class="select-wrap"><span class="sr-only">Code flow language</span><select id="flow-language"><option value="c">C</option><option value="cpp">C++</option><option value="python">Python</option><option value="java">Java</option></select><b>⌄</b></label><button class="button button-primary" id="flow-trace" type="button">Build static trace <span>→</span></button></div>
+            <label class="sr-only" for="flow-code">Source code for static tracing</label><textarea class="flow-code-input" id="flow-code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+            <div class="flow-controls"><button class="small-button" id="flow-play" type="button" disabled>Play</button><button class="small-button" id="flow-pause" type="button" disabled>Pause</button><button class="small-button" id="flow-previous" type="button" disabled>Previous step</button><button class="small-button" id="flow-next" type="button" disabled>Next step</button><button class="small-button" id="flow-reset" type="button">Reset</button><label class="flow-select">Speed<select id="flow-speed"><option value="1500">Slow</option><option value="850" selected>Normal</option><option value="350">Fast</option></select></label><label class="flow-select">Explanation<select id="flow-depth"><option value="beginner">Beginner</option><option value="advanced">Advanced</option></select></label></div>
+            <p class="flow-status" id="flow-status" aria-live="polite">Choose a language and build a static trace.</p>
+          </article>
+          <div class="flow-workspace">
+            <article class="panel flow-source-panel"><div class="panel-heading"><div><p class="eyebrow">CURRENT SOURCE LINE</p><h2 id="flow-position">NO TRACE YET</h2></div></div><pre class="flow-source" id="flow-source" aria-label="Source code with currently executing line highlighted"></pre></article>
+            <article class="panel flow-state-panel"><div class="panel-heading"><div><p class="eyebrow">KNOWN VALUES AT THIS STEP</p><h2>Variable state</h2></div></div><dl class="flow-variables" id="flow-variables"><p class="flow-empty">Values appear only after a supported trace is built.</p></dl><div class="flow-step-explanation"><p class="eyebrow">WHAT HAPPENS NOW</p><p id="flow-explanation"></p></div></article>
+          </div>
+        </section>
+
+        <section class="view-panel" id="view-interview-prep" data-title="Interview preparation">
+          <div class="page-heading"><div><p class="eyebrow">PRACTICE WITH PURPOSE</p><h1>Interview preparation</h1><p class="lead">Practice 21 original questions across seven programming topics and three difficulty levels. Written responses are self-assessed; BugNex does not pretend to automatically grade free text.</p></div><span class="local-badge"><i></i> SAVED LOCALLY</span></div>
+          <article class="panel interview-setup">
+            <div class="interview-filters">
+              <label>Category<select id="interview-category"><option value="all">All categories</option></select></label>
+              <label>Difficulty<select id="interview-difficulty"><option value="all">All levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></label>
+              <label>Question count<select id="interview-count"><option value="5">5 questions</option><option value="10">10 questions</option><option value="all">All matching</option></select></label>
+            </div>
+            <div class="interview-mode-options"><label><input id="interview-random" type="checkbox"> Randomize questions</label><label><input id="interview-review-incorrect" type="checkbox"> Review incorrect answers</label><button class="small-button" id="interview-clear-review" type="button">Clear incorrect list</button><span class="interview-timer-label">Question timer <strong id="interview-timer">01:30</strong></span></div>
+            <div class="interview-actions"><button class="button button-primary" id="interview-start" type="button">Start practice <span>→</span></button><span class="fine-print">90 seconds per question · progress and attempt scores stay in this browser</span></div>
+            <p class="interview-status" id="interview-status" aria-live="polite">Select a category or difficulty, then start a practice set.</p>
+          </article>
+          <article class="panel interview-progress-panel hidden" id="interview-progress-panel"><div class="interview-progress-heading"><span id="interview-progress-label">Question 0 of 0</span><strong id="interview-score">0 correct</strong></div><div class="interview-progress-track"><span id="interview-progress"></span></div></article>
+          <article class="panel interview-question hidden" id="interview-question"><div id="interview-question-content"></div><button class="button button-secondary hidden" id="interview-next" type="button" disabled>Next question</button></article>
+          <article class="panel interview-history-panel"><div class="panel-heading"><div><p class="eyebrow">LOCAL ATTEMPTS</p><h2>Recent interview practice</h2></div><a class="text-link" href="#quiz-history">All quiz history →</a></div><div id="interview-history" class="interview-history"></div></article>
+        </section>
+
+        <section class="view-panel" id="view-speed-test" data-title="Coding speed test">
+          <div class="page-heading"><div><p class="eyebrow">MEASURE ACCURACY, NOT JUST SPEED</p><h1>Coding speed test</h1><p class="lead">Type a real code snippet for one, three, or five minutes. Paste and drop are disabled during the test so the result measures typing.</p></div><span class="local-badge"><i></i> PERSONAL BESTS SAVED HERE</span></div>
+          <div class="notice-banner"><span>ⓘ</span><p><strong>Scoring:</strong> WPM = correctly typed characters ÷ 5 ÷ elapsed minutes (standard five-character word). Accuracy = matching typed characters ÷ all typed characters. A wrong or extra typed character counts as incorrect; completion = correct characters ÷ target characters. Missing characters lower completion but are not counted as typed errors.</p></div>
+          <article class="panel speed-test-panel">
+            <div class="speed-toolbar"><label>Duration<select id="speed-duration"><option value="1">1 minute</option><option value="3">3 minutes</option><option value="5">5 minutes</option></select></label><label>Language<select id="speed-language"><option value="c">C</option><option value="cpp">C++</option><option value="python">Python</option><option value="java">Java</option></select></label><strong class="speed-clock" id="speed-timer">01:00</strong><button class="button button-primary" id="speed-start" type="button">Start test</button><button class="button button-secondary hidden" id="speed-retry" type="button">Retry this test</button><button class="small-button" id="speed-reset" type="button">Reset</button></div>
+            <pre class="speed-source" id="speed-source"></pre>
+            <label class="sr-only" for="speed-input">Type the code shown above</label><textarea id="speed-input" class="speed-input" rows="8" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Press Start test, then type the code shown above..." disabled></textarea>
+            <p class="speed-status" id="speed-status" aria-live="polite">Choose a duration and language, then begin typing when the timer starts.</p>
+          </article>
+          <div class="stats-grid speed-metrics"><article class="stat-card"><span class="stat-icon cyan">⌨</span><div><small>LIVE WPM</small><strong id="speed-live-wpm">0</strong><span>correct characters ÷ 5 ÷ minutes</span></div></article><article class="stat-card"><span class="stat-icon green">✓</span><div><small>ACCURACY</small><strong id="speed-live-accuracy">100%</strong><span>matching typed characters</span></div></article><article class="stat-card"><span class="stat-icon blue">+</span><div><small>CORRECT / INCORRECT</small><strong><span id="speed-live-correct">0</span> / <span id="speed-live-incorrect">0</span></strong><span>typed character count</span></div></article><article class="stat-card"><span class="stat-icon violet">↗</span><div><small>COMPLETION</small><strong id="speed-live-completion">0%</strong><span>correct target characters</span></div></article></div>
+          <article class="panel speed-best-panel"><div class="panel-heading"><div><p class="eyebrow">THIS DEVICE</p><h2>Personal bests</h2></div></div><div id="speed-personal-best" class="speed-best-grid"></div></article>
+          <article class="panel speed-history-panel"><div class="panel-heading"><div><p class="eyebrow">LOCAL HISTORY</p><h2>Recent speed tests</h2></div></div><div id="speed-history" class="speed-history"></div></article>
+        </section>
+
         <section class="view-panel" id="view-library" data-title="Error library">
           <div class="page-heading"><div><p class="eyebrow">A FRIENDLY FIELD GUIDE</p><h1>Error library</h1><p class="lead">Common bugs, explained in plain language. Learn the pattern, not just the fix.</p></div><span class="library-total"><strong id="library-total">60</strong><small>helpful references</small></span></div>
           <div class="library-tools panel"><label class="library-search"><span>⌕</span><input id="library-search" type="search" placeholder="Search by name, language, or keyword..." aria-label="Search the error library"></label><label class="select-wrap filter-select"><span class="sr-only">Filter by language</span><select id="language-filter"><option value="all">All languages</option><option value="c">C</option><option value="cpp">C++</option><option value="python">Python</option><option value="java">Java</option></select><b>⌄</b></label><span class="results-count" id="results-count">60 errors</span></div>
@@ -239,7 +289,7 @@ int main() {
         </section>
 
         <section class="view-panel" id="view-dsa-guide" data-title="DSA guide">
-          <div class="page-heading"><div><p class="eyebrow">A PRACTICAL, BOOK-STYLE REFERENCE</p><h1>Data Structures &amp; Algorithms</h1><p class="lead">Browse 12 concise chapters, inspect a code example, and step through interactive algorithm traces. Examples do not run unless you choose the debugger.</p></div><span class="local-badge"><i></i> 12 CORE TOPICS</span></div>
+          <div class="page-heading"><div><p class="eyebrow">A PRACTICAL, BOOK-STYLE REFERENCE</p><h1>Data Structures &amp; Algorithms</h1><p class="lead">Explore all 12 topics through animated visual stages, line-highlighted C++ examples, and step controls. Examples stay local until you choose to submit them from the debugger.</p></div><span class="local-badge"><i></i> 12 CORE TOPICS</span></div>
           <div class="dsa-layout">
             <aside class="panel dsa-index"><p class="eyebrow">CONTENTS</p><nav id="dsa-topic-nav" aria-label="DSA guide topics"></nav></aside>
             <div id="dsa-guide-content" aria-live="polite"></div>
@@ -359,7 +409,7 @@ int main(void) {
     <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
   </div>
   <script src="js/database.js"></script>
-  <script src="js/debugger.js"></script>
+  <script src="js/debugger.js?v=8"></script>
   <script src="js/challenges.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="js/supabase.js"></script>
@@ -370,6 +420,9 @@ int main(void) {
   <script src="js/history.js"></script>
   <script src="js/leaderboard.js"></script>
   <script src="js/dsa-guide.js"></script>
+  <script src="js/code-flow.js"></script>
+  <script src="js/interview-prep.js"></script>
+  <script src="js/coding-speed-test.js"></script>
   <script src="js/app.js"></script>
   <script src="js/cursor.js"></script>
   <script>

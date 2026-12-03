@@ -3,6 +3,280 @@
   const labels = { c: "C", cpp: "C++", python: "Python", java: "Java" };
 
   const levelOrder = { beginner: 0, intermediate: 1, advanced: 2, professional: 3 };
+  const deepExplanations = {
+    "Missing colon": {
+      diagnosis: "Python stopped because this line starts a block but does not end with a colon.",
+      concept: "A colon marks the header/body boundary. The indented lines after it form the body of the if, loop, or function.",
+      fix: "Add a colon to this header, then keep the block body indented beneath it.",
+      bn: ["এই লাইনে block শুরু হয়েছে, কিন্তু শেষে colon না থাকায় Python থেমেছে।", "Colon header ও body-এর সীমানা চিহ্নিত করে। এর পরের indented লাইনগুলো if, loop বা function-এর body হয়।", "এই header-এর শেষে colon দিন এবং body-কে indent করে রাখুন।"]
+    },
+    "Possible Python 2 print syntax": {
+      diagnosis: "This looks like Python 2 print syntax, but the selected runner uses Python 3.",
+      concept: "In Python 3, print is a function call. Function arguments must be enclosed in parentheses.",
+      fix: "Wrap the value being printed in parentheses.",
+      bn: ["এটি Python 2-এর print syntax-এর মতো, কিন্তু এখানে Python 3 ব্যবহৃত হচ্ছে।", "Python 3-এ print একটি function call। Function-এর argument parentheses-এর মধ্যে দিতে হয়।", "যে value দেখাবেন, সেটিকে parentheses-এর মধ্যে রাখুন।"]
+    },
+    "Assignment in condition": {
+      diagnosis: "This condition assigns a value instead of comparing two values.",
+      concept: "In Python, = stores a value and == tests equality. A condition must produce a true/false result.",
+      fix: "If you intended a comparison, replace the assignment with == and check that the compared values are the ones you want.",
+      bn: ["এই condition-এ দুটি value তুলনা না করে একটি value assign করা হচ্ছে।", "Python-এ = value সংরক্ষণ করে, আর == সমতা পরীক্ষা করে। Condition-এর ফল true বা false হতে হয়।", "তুলনা করতে চাইলে =-এর বদলে == দিন এবং কোন value তুলনা হচ্ছে যাচাই করুন।"]
+    },
+    "Possible assignment in condition": {
+      diagnosis: "A single = inside this condition changes a variable; it does not test equality.",
+      concept: "In C, C++, and Java, assignment is an expression and can affect the condition's result. Equality comparison uses ==.",
+      fix: "If equality was intended, change this operator to ==. If assignment was intentional, make that choice explicit and review the resulting condition.",
+      bn: ["এই condition-এর একটি = variable-এর মান বদলায়; এটি সমতা পরীক্ষা করে না।", "C, C++ ও Java-তে assignment একটি expression এবং condition-এর ফল বদলাতে পারে। সমতা তুলনায় == লাগে।", "সমতা বোঝালে operator-টি == করুন। Assignment ইচ্ছাকৃত হলে condition-এর ফল আলাদাভাবে যাচাই করুন।"]
+    },
+    "Possible off-by-one loop": {
+      diagnosis: "This loop may run one time too many for a zero-based array or a count of n items.",
+      concept: "An array of length n has indices 0 through n - 1. A <= n test also allows n, which is outside that range.",
+      fix: "Compare against the item count with <, or prove that the inclusive upper bound is valid for this loop.",
+      bn: ["শূন্য-ভিত্তিক array বা nটি item-এর ক্ষেত্রে loopটি একবার বেশি চলতে পারে।", "দৈর্ঘ্য n হলে array index 0 থেকে n - 1। <= n হলে n-ও অন্তর্ভুক্ত হয়, যা সীমার বাইরে।", "সাধারণত item count-এর সঙ্গে < ব্যবহার করুন, অথবা inclusive upper bound বৈধ কি না নিশ্চিত করুন।"]
+    },
+    "Possible missing semicolon": {
+      diagnosis: "This statement appears to end without the semicolon required by this language.",
+      concept: "In C, C++, and Java, a semicolon terminates many declarations and statements. It tells the parser where one statement ends before the next begins.",
+      fix: "Add ; at the end of this statement, then compile again to reveal any remaining independent errors.",
+      bn: ["এই statement-এর শেষে ভাষাটির প্রয়োজনীয় semicolon নেই বলে মনে হচ্ছে।", "C, C++ ও Java-তে semicolon অনেক declaration ও statement শেষ করে। Parser বুঝতে পারে একটি statement কোথায় শেষ।", "এই statement-এর শেষে ; দিন, তারপর আবার compile করে অন্য error আছে কি না দেখুন।"]
+    },
+    "Unmatched braces": {
+      diagnosis: "The opening and closing braces do not balance, so at least one code block is incomplete or closes in the wrong place.",
+      concept: "Braces define nested scopes and block boundaries. Every opening { must have a matching } at the intended nesting level.",
+      fix: "Match each brace pair and check the function or control block around the reported end of the file.",
+      bn: ["খোলা ও বন্ধ brace-এর সংখ্যা মিলছে না; কোনো block অসম্পূর্ণ বা ভুল জায়গায় বন্ধ হয়েছে।", "Brace nested scope ও block-এর সীমানা নির্ধারণ করে। প্রতিটি { সঠিক nesting level-এ একটি } দিয়ে বন্ধ করতে হয়।", "প্রতিটি brace জোড়া মিলিয়ে দেখুন এবং file-এর শেষের কাছের function বা control block পরীক্ষা করুন।"]
+    },
+    "Possible array index out of bounds": {
+      diagnosis: "This indexed access may request an element outside the collection's valid range.",
+      concept: "For a collection with n elements, valid zero-based indices are 0 through n - 1. The actual index must stay in that range on every path.",
+      fix: "Check the collection length before access and verify the loop's starting value, stopping condition, and index updates.",
+      bn: ["এই indexed access collection-এর বৈধ সীমার বাইরের element চাইতে পারে।", "nটি element-এর zero-based index 0 থেকে n - 1। প্রতিটি execution path-এ index এই সীমায় থাকতে হবে।", "Access-এর আগে length যাচাই করুন এবং loop-এর শুরু, থামার condition ও index update পরীক্ষা করুন।"]
+    },
+    "Possible integer division": {
+      diagnosis: "Both operands appear to be integers, so the fractional part of this division may be discarded.",
+      concept: "Integer division produces an integer in C, C++, and Java. For example, 5 / 2 evaluates to 2, not 2.5.",
+      fix: "Use a floating-point operand or an explicit conversion if the fractional result is required.",
+      bn: ["দুই পাশ integer হওয়ায় ভাগফলের ভগ্নাংশ বাদ পড়তে পারে।", "C, C++ ও Java-তে integer division integer ফল দেয়। যেমন 5 / 2-এর ফল 2, 2.5 নয়।", "ভগ্নাংশ দরকার হলে একটি operand floating-point করুন বা explicit conversion ব্যবহার করুন।"]
+    },
+    "Potential integer overflow": {
+      diagnosis: "This integer calculation may exceed the range of its destination type for sufficiently large values.",
+      concept: "Integer types have finite ranges. Java int arithmetic wraps at 32 bits; signed overflow in C/C++ is undefined behavior, and exact type widths can vary by implementation.",
+      fix: "Estimate the largest possible operands and intermediate result, then choose a suitable wider type or check bounds before the operation.",
+      bn: ["বড় value হলে এই integer calculation destination type-এর সীমা ছাড়াতে পারে।", "Integer type-এর range সীমিত। Java int 32-bit-এ wrap করে; C/C++ signed overflow অনির্ধারিত আচরণ, আর type-এর exact width implementation অনুযায়ী বদলাতে পারে।", "সর্বোচ্চ operand ও intermediate result হিসাব করুন; উপযুক্ত বড় type নিন বা operation-এর আগে bounds যাচাই করুন।"]
+    },
+    "Division by zero": {
+      diagnosis: "This division has a literal zero divisor and will fail or trigger undefined behavior when evaluated.",
+      concept: "Division requires a nonzero denominator. Integer division by zero is an error; floating-point behavior can also be non-finite and unsuitable.",
+      fix: "Guard the operation with a nonzero check and decide how the program should handle a zero denominator.",
+      bn: ["এই ভাগে divisor সরাসরি শূন্য, তাই চালানোর সময় error বা অনির্ধারিত আচরণ হতে পারে।", "ভাগের denominator শূন্য হওয়া চলবে না। Integer division by zero error; floating-point ফলও ব্যবহার-অযোগ্য হতে পারে।", "ভাগের আগে denominator শূন্য নয় যাচাই করুন এবং শূন্য হলে কী হবে ঠিক করুন।"]
+    },
+    "Possible uninitialized variable": {
+      diagnosis: "This variable appears to be read before this code assigns it a value.",
+      concept: "A local C/C++ variable without an initializer has an indeterminate value. Reading it does not mean zero; the result can be unpredictable.",
+      fix: "Initialize the variable at declaration or ensure every control-flow path assigns it before the read.",
+      bn: ["এই variable-এ value দেওয়ার আগেই এটি পড়া হচ্ছে বলে মনে হচ্ছে।", "C/C++-এ initializer ছাড়া local variable-এর মান নির্ধারিত নয়। এটি শূন্য নয়; ফল অনির্ভরযোগ্য হতে পারে।", "Declaration-এর সময় initialize করুন অথবা পড়ার আগে প্রতিটি control-flow path-এ মান দিন।"]
+    },
+    "Possible unused variable": {
+      diagnosis: "This variable is declared but does not appear to be used later.",
+      concept: "An unused value often signals a missed calculation, stale code, or a name mismatch. It can also be intentional, so treat this as a review prompt.",
+      fix: "Confirm the variable is needed; use it in the intended calculation or remove the declaration.",
+      bn: ["এই variable declare করা হয়েছে, কিন্তু পরে ব্যবহার হয়েছে বলে মনে হচ্ছে না।", "অব্যবহৃত value বাদ পড়া calculation, পুরোনো code বা নামের ভুল বোঝাতে পারে। ইচ্ছাকৃতও হতে পারে, তাই যাচাই করুন।", "Variable-টি দরকার কি না দেখুন; দরকার হলে কাজে লাগান, না হলে declaration সরান।"]
+    },
+    "Possible infinite loop": {
+      diagnosis: "This loop may not reach a stopping condition.",
+      concept: "A loop terminates only when its condition becomes false or execution exits it. A constant-true condition or unchanged counter can keep it running indefinitely.",
+      fix: "Identify the loop's progress variable and make sure every path updates it toward a reachable exit condition.",
+      bn: ["এই loop থামার condition-এ পৌঁছাতে নাও পারে।", "Condition false হলে বা loop থেকে বের হলে loop থামে। সবসময় true condition বা অপরিবর্তিত counter অনির্দিষ্টকাল চালাতে পারে।", "Progress variable চিহ্নিত করুন এবং প্রতিটি path-এ exit condition-এর দিকে এগোয় কি না নিশ্চিত করুন।"]
+    },
+    "Missing return value": {
+      diagnosis: "This non-void function appears to reach its end without returning a value.",
+      concept: "A function declared with a result type promises a value to its caller. Every reachable path must produce a compatible return value.",
+      fix: "Add a return with the correct type, or change the function's return type if it is not meant to produce a value.",
+      bn: ["এই non-void function কোনো value return না করেই শেষ হতে পারে।", "Result type-সহ function caller-কে value দেওয়ার প্রতিশ্রুতি দেয়। প্রতিটি reachable path-এ উপযুক্ত return প্রয়োজন।", "সঠিক type-এর return দিন, অথবা value না দিলে function-এর return type পরিবর্তন করুন।"]
+    },
+    "Undeclared variable": {
+      diagnosis: "The compiler cannot find a declaration for this name where it is being used.",
+      concept: "A name must be declared in a visible scope before use. Misspellings, wrong capitalization, and block scope can all make a name unavailable.",
+      fix: "Check spelling and capitalization, then declare the value or move its declaration into a scope visible at this line.",
+      bn: ["এই নামটি ব্যবহারের জায়গায় compiler কোনো declaration খুঁজে পাচ্ছে না।", "কোনো নাম ব্যবহারের আগে দৃশ্যমান scope-এ declare করতে হয়। বানান, বড়-ছোট অক্ষর বা block scope-এর কারণে নামটি অদৃশ্য হতে পারে।", "বানান ও capitalization দেখুন; তারপর value declare করুন বা এই লাইনে দৃশ্যমান scope-এ declaration রাখুন।"]
+    },
+    "Type mismatch": {
+      diagnosis: "A value's type does not match what this operation or destination expects.",
+      concept: "Types define which values and operations are compatible. Some languages reject incompatible values at compile time; others fail or behave unexpectedly at runtime.",
+      fix: "Inspect both operand types and the receiving type. Convert deliberately or change the expression so the types agree.",
+      bn: ["কোনো value-এর type এই operation বা destination-এর প্রত্যাশিত type-এর সঙ্গে মিলছে না।", "Type নির্ধারণ করে কোন value ও operation একসঙ্গে ব্যবহারযোগ্য। ভাষাভেদে compiler এটি আটকায় অথবা runtime-এ সমস্যা হয়।", "দুই operand ও receiving type দেখুন। প্রয়োজন হলে স্পষ্ট conversion দিন বা expression সংশোধন করুন।"]
+    },
+    "Runtime index error": {
+      diagnosis: "The program tried to access an array or collection position that does not exist.",
+      concept: "A zero-based collection of length n only has indices 0 through n - 1. An empty collection has no valid index.",
+      fix: "Check collection length before access and correct the index or loop boundary at the reported line.",
+      bn: ["Program এমন array বা collection position access করেছে, যেটি নেই।", "দৈর্ঘ্য n হলে zero-based index 0 থেকে n - 1। খালি collection-এ কোনো valid index নেই।", "Access-এর আগে length যাচাই করুন এবং reported line-এ index বা loop boundary ঠিক করুন।"]
+    },
+    "Segmentation fault": {
+      diagnosis: "The program accessed memory through an invalid address or object, and the operating system stopped it.",
+      concept: "In C and C++, pointers and array indices must refer to valid live memory. Null, uninitialized, dangling, or out-of-range access can cause this failure.",
+      fix: "Inspect the reported line and nearby pointer/index operations; validate bounds and pointer lifetime before dereferencing.",
+      bn: ["Program অবৈধ address বা object দিয়ে memory access করায় operating system এটি থামিয়েছে।", "C ও C++-এ pointer এবং array index-কে বৈধ, জীবিত memory নির্দেশ করতে হয়। Null, uninitialized, dangling বা সীমা-বহির্ভূত access এই failure ঘটাতে পারে।", "Reported line ও আশপাশের pointer/index operation দেখুন; dereference-এর আগে bounds এবং pointer-এর lifetime যাচাই করুন।"]
+    },
+    "Division by zero runtime": {
+      diagnosis: "The program attempted to divide by zero while it was running.",
+      concept: "The denominator may have become zero through input or a calculation even when zero is not written directly in the source.",
+      fix: "Trace where the denominator gets its value and handle zero before performing the division.",
+      bn: ["চলার সময় program শূন্য দিয়ে ভাগ করার চেষ্টা করেছে।", "Source code-এ সরাসরি zero না থাকলেও input বা calculation থেকে denominator শূন্য হতে পারে।", "Denominator-এর value কোথা থেকে এসেছে অনুসরণ করুন এবং ভাগের আগে শূন্যের case সামলান।"]
+    },
+    "Check the standard I/O header": {
+      diagnosis: "This C file calls printf without visibly including its declaration.",
+      concept: "A header provides function declarations to the compiler. Without the proper declaration, the compiler may reject the call or assume the wrong interface.",
+      fix: "Add #include <stdio.h> before using printf, scanf, or related standard I/O functions.",
+      bn: ["এই C file-এ printf আছে, কিন্তু এর declaration-সহ header দেখা যাচ্ছে না।", "Header compiler-কে function declaration দেয়। সঠিক declaration না থাকলে call reject হতে পারে বা interface ভুল বোঝা হতে পারে।", "printf, scanf বা standard I/O function ব্যবহারের আগে #include <stdio.h> যোগ করুন।"]
+    },
+    "Check the iostream header": {
+      diagnosis: "This C++ code uses cin or cout without visibly including iostream.",
+      concept: "The standard stream objects and their declarations are supplied by the iostream header; they are not built into every source file automatically.",
+      fix: "Include #include <iostream> before using std::cin or std::cout.",
+      bn: ["এই C++ code-এ cin বা cout আছে, কিন্তু iostream include করা দেখা যাচ্ছে না।", "Standard stream object ও declaration iostream header থেকে আসে; প্রতিটি source file-এ এগুলো স্বয়ংক্রিয়ভাবে থাকে না।", "std::cin বা std::cout ব্যবহারের আগে #include <iostream> দিন।"]
+    },
+    "String compared with ==": {
+      diagnosis: "This Java expression may compare String object identity instead of the text users see.",
+      concept: "String is an object. The == operator compares whether two references point to the same object; equals() compares their character contents.",
+      fix: "Use left.equals(right) for content comparison, and handle a possibly null left value when needed.",
+      bn: ["এই Java expression দৃশ্যমান text নয়, String object-এর identity তুলনা করতে পারে।", "String একটি object। == দেখে দুই reference একই object নির্দেশ করে কি না; equals() অক্ষরের content তুলনা করে।", "Content তুলনায় left.equals(right) ব্যবহার করুন; left null হতে পারে কি না সেটিও দেখুন।"]
+    },
+    "Possible nested-loop performance cost": {
+      diagnosis: "A loop appears inside another loop, so the inner work may repeat for every outer iteration.",
+      concept: "If both loops scale with input size n, nested iteration can require roughly n squared operations. Actual complexity depends on bounds and early exits.",
+      fix: "Estimate work at the largest expected input size and check whether indexing, a set, or a more direct algorithm can avoid repeated scans.",
+      bn: ["একটি loop-এর ভেতরে আরেকটি loop আছে; তাই বাইরের প্রতিটি iteration-এ ভেতরের কাজ পুনরাবৃত্তি হতে পারে।", "দুটি loop-ই input size n অনুযায়ী চললে কাজ প্রায় n squared হতে পারে। প্রকৃত complexity bound ও early exit-এর ওপর নির্ভরশীল।", "বড় input-এ কাজের পরিমাণ হিসাব করুন এবং repeated scan এড়াতে indexing, set বা সরাসরি algorithm সম্ভব কি না দেখুন।"]
+    },
+    "Possible null pointer dereference": {
+      diagnosis: "This C/C++ line appears to use a pointer without proving it refers to a live object.",
+      concept: "A null pointer represents no object and cannot be dereferenced. A non-null pointer can still be invalid if its object has expired or memory was corrupted.",
+      fix: "Establish pointer validity and object lifetime before dereferencing; use a clear null-handling path where appropriate.",
+      bn: ["এই C/C++ লাইনে pointer-টি জীবিত object নির্দেশ করে কি না নিশ্চিত না করেই ব্যবহার হতে পারে।", "Null pointer কোনো object নির্দেশ করে না, তাই dereference করা যায় না। Non-null pointer-ও object শেষ হলে বা memory নষ্ট হলে অবৈধ হতে পারে।", "Dereference-এর আগে pointer validity ও object lifetime নিশ্চিত করুন এবং প্রয়োজনমতো null case সামলান।"]
+    },
+    "Potential recursion base-case concern": {
+      diagnosis: "This recursive function's stopping case is not obvious in the simple pattern check.",
+      concept: "Each recursive path needs a base case, and recursive calls should move toward it. A base case can be expressed in ways this checker does not recognize.",
+      fix: "Trace the smallest input and verify every recursive branch reaches a base case while reducing the problem.",
+      bn: ["এই recursive function-এর থামার case সহজ pattern-এ স্পষ্ট নয়।", "প্রতিটি recursive path-এর base case দরকার এবং call-গুলোকে তার দিকে এগোতে হয়। Checker সব valid pattern চিনতে পারে না।", "সবচেয়ে ছোট input অনুসরণ করুন; প্রতিটি recursive branch base case-এ পৌঁছায় ও problem ছোট করে কি না যাচাই করুন।"]
+    }
+  };
+
+  function explanationDetails(finding, codeLines, mode, language) {
+    const known = deepExplanations[finding.title];
+    const line = codeLines[finding.line - 1] || "";
+    const diagnosis = known ? known.diagnosis : finding.explanation;
+    const concept = known ? known.concept : "This is a local pattern-based warning, not a full compiler or control-flow proof. The surrounding code and actual inputs determine whether it is a real bug.";
+    const fix = known ? known.fix : finding.suggestion;
+    const before = line || "(source line unavailable)";
+    const after = finding.replacement || finding.suggestion;
+    const title = finding.title;
+    const issueType = /semicolon|colon|braces|Python 2 print/i.test(title) ||
+      (title === "Assignment in condition" && language === "python") ? "Syntax pattern"
+      : /runtime|segmentation|index out of bounds|null pointer|division by zero/i.test(title) ? "Runtime risk"
+        : /maintainability|performance|secret|dynamic|SQL/i.test(title) ? "Code-quality or security advisory"
+          : "Logic or correctness risk";
+    const severity = issueType === "Syntax pattern" ? "High impact if confirmed"
+      : issueType === "Runtime risk" ? "High impact if reached"
+        : issueType === "Logic or correctness risk" ? "Behavior may be incorrect"
+          : "Advisory only";
+    const internalNotes = {
+      "Missing colon": "Python's parser expects the block header to end before it can parse the indented suite. The interpreter reports a syntax failure; the exact reported location may be downstream from the missing punctuation.",
+      "Possible Python 2 print syntax": "Python 3 parses print as an ordinary function call. Without parentheses this source form is rejected during parsing; it does not print a value first.",
+      "Possible assignment in condition": "In C and C++, assignment yields the assigned value, which is then converted to a condition. Java also permits assignment expressions for booleans. This pattern can change state and choose an unintended branch.",
+      "Assignment in condition": "The single equals operator stores a value. Python does not allow assignment expressions in this form inside a condition, so it is a syntax error rather than a false equality test.",
+      "Possible off-by-one loop": "The loop condition is checked before each iteration. An inclusive bound may admit an index equal to the element count; whether that is invalid depends on what the bound represents.",
+      "Possible array index out of bounds": "An invalid index may trigger a bounds exception in Python/Java; in C/C++ it can access outside the object and cause undefined behavior. This source pattern alone does not prove the index is invalid at runtime.",
+      "String compared with ==": "Java evaluates == as reference identity for objects. Two strings with equal characters can be distinct objects, so the expression can evaluate false even when their text looks the same.",
+      "Possible integer division": "When both operands are integer types, C/C++/Java perform integer division before any later assignment conversion; fractional information is already discarded.",
+      "Possible uninitialized variable": "C and C++ automatic scalar locals without an initializer have indeterminate values. Java rejects reads of unassigned local variables, while Python reports an unbound name in the corresponding situation.",
+      "Missing return value": "A non-void function contract requires a value on every reachable path. Falling through violates that contract; exact compiler behavior and diagnostics are language-specific."
+    };
+    const misconceptions = {
+      "Possible off-by-one loop": "A common misconception is that <= means 'up to the number of items'. For zero-based indexes, the count itself is not a valid index.",
+      "Possible array index out of bounds": "A common misconception is that an array's length is also its last index; the last index is length minus one.",
+      "Possible integer division": "A common misconception is that assigning the result to a floating-point variable makes the division floating-point. Operand types determine the operation first.",
+      "String compared with ==": "A common misconception is that == compares the visible characters of every object. In Java it compares object references.",
+      "Possible uninitialized variable": "A common misconception is that a newly declared numeric local automatically starts at zero. That is not true for C/C++ automatic locals.",
+      "Missing return value": "A common misconception is that calculating a local result makes it the function's return value; it must be returned explicitly."
+    };
+    const alternatives = {
+      "Possible off-by-one loop": "When appropriate, iterate directly over the collection instead of managing an index.",
+      "Possible array index out of bounds": "Prefer a bounds-aware iteration pattern or use the collection's iterator/foreach form when an index is unnecessary.",
+      "String compared with ==": "Use Objects.equals(left, right) when either Java reference may be null.",
+      "Possible integer division": "Use a wider/floating-point type only when the domain needs fractions; otherwise document intentional truncation.",
+      "Possible uninitialized variable": "Initialize at the point of declaration, or restructure control flow so every path assigns the value before it is read."
+    };
+    const prevention = {
+      "Possible off-by-one loop": "For n elements, test the first index, final intended index, and the condition just after the loop. Add an empty-collection case.",
+      "Possible array index out of bounds": "Check collection size and test empty, one-element, and final-index cases; keep loop bounds tied to the same collection.",
+      "Possible integer division": "Inspect operand types and intermediate expressions; test values whose quotient has a fractional part.",
+      "String compared with ==": "Use value-comparison APIs consistently and include equal-but-distinct and null cases in tests.",
+      "Possible uninitialized variable": "Initialize locals and review every branch before a read; enable compiler warnings and static analysis.",
+      "Missing return value": "Review every branch of a non-void function and compile with warnings enabled."
+    };
+    const languageNotes = {
+      c: "C note: out-of-range access and invalid pointer use can be undefined behavior; the language does not promise a safe exception.",
+      cpp: "C++ note: invalid object access can be undefined behavior. Prefer standard containers and lifetime-aware ownership where applicable.",
+      python: "Python note: values are dynamically typed; many type and bounds problems are reported at runtime rather than by a static compiler.",
+      java: "Java note: array bounds and null dereferences normally produce runtime exceptions; reference equality is distinct from String value equality."
+    };
+    const bangla = known && known.bn ? known.bn : [
+      finding.banglaExplanation || "এই local নিয়মটি একটি সম্ভাব্য code pattern শনাক্ত করেছে; এটি সম্পূর্ণ compiler বা control-flow বিশ্লেষণ নয়।",
+      "এটি সত্যিকারের bug কি না তা আশপাশের code এবং ব্যবহৃত input-এর ওপর নির্ভর করে।",
+      finding.banglaSuggestion || "আশপাশের code ও বাস্তব input দিয়ে যাচাই করুন।"
+    ];
+    let details;
+    if (mode === "beginner") {
+      details = {
+        diagnosis: diagnosis + " The line number points to the first place to inspect; the actual cause can sometimes be on the line just before it.",
+        concept: concept + " Think of this as the rule the compiler or runtime is applying, not merely a spelling correction.",
+        fix: fix + " Make one change at a time and run the code again to confirm the result.",
+        bangla: [bangla[0] + " মনে রাখুন, line number হলো আগে দেখার জায়গা—আসল কারণ আগের লাইনেও থাকতে পারে।", bangla[1] + " এটি শুধু বানান সংশোধন নয়; compiler বা runtime-এর প্রয়োগ করা নিয়মটি বুঝুন।", bangla[2] + " একবারে একটি পরিবর্তন করে আবার চালিয়ে ফল যাচাই করুন।"],
+        before: before,
+        after: after
+      };
+    } else if (mode === "advanced" || mode === "professional") {
+      details = { diagnosis: diagnosis, concept: concept, fix: fix, bangla: bangla, before: before, after: after };
+    } else {
+      details = {
+        diagnosis: diagnosis,
+        concept: concept,
+        fix: fix + " Re-run the program and inspect the next diagnostic, if any.",
+        bangla: [bangla[0], bangla[1], bangla[2] + " আবার চালিয়ে পরের diagnostic আছে কি না দেখুন।"],
+        before: before,
+        after: after
+      };
+    }
+    Object.assign(details, {
+      issueType: issueType,
+      severity: severity,
+      exactLine: line,
+      internal: internalNotes[title] || "The local rule matched a source pattern; it does not prove the full runtime path, compiler result, or user intent. Inspect this line together with its inputs and surrounding control flow.",
+      misconception: misconceptions[title] || "This pattern can arise when a language rule or boundary is easy to overlook. This is a common learning pitfall, not a claim about why you wrote this code.",
+      corrected: finding.replacement || "No automatic correction is safe to infer from this pattern alone. Review the suggested change and verify the intended behavior.",
+      alternative: alternatives[title] || "No distinct alternative is asserted for this finding; choose a repair that preserves the program's intended behavior.",
+      prevention: prevention[title] || finding.suggestion + " Add a focused test or review check for this case.",
+      relatedConcept: title + " · " + issueType,
+      expert: languageNotes[language] || "Language semantics vary; confirm this behavior against the selected language and compiler/runtime.",
+      banglaIssueType: issueType === "Syntax pattern" ? "সম্ভাব্য syntax pattern"
+        : issueType === "Runtime risk" ? "runtime ঝুঁকি"
+          : issueType === "Logic or correctness risk" ? "logic বা correctness ঝুঁকি"
+            : "code quality বা security advisory",
+      banglaSeverity: issueType === "Syntax pattern" ? "নিশ্চিত হলে প্রভাব বেশি"
+        : issueType === "Runtime risk" ? "চালু হলে প্রভাব বেশি"
+          : issueType === "Logic or correctness risk" ? "আচরণ ভুল হতে পারে"
+            : "শুধু পরামর্শ",
+      banglaInternal: "এই স্থানীয় নিয়ম source pattern মিলিয়েছে; পুরো runtime path, compiler result বা programmer-এর উদ্দেশ্য নিশ্চিত করে না। input ও আশপাশের control flow-সহ line-টি যাচাই করুন।",
+      banglaMisconception: "ভাষার নিয়ম বা boundary সহজে চোখ এড়িয়ে গেলে এই pattern দেখা দিতে পারে। এটি সাধারণ শেখার ভুলের উদাহরণ, আপনার উদ্দেশ্য সম্পর্কে দাবি নয়।",
+      banglaCorrected: finding.replacement || "এই pattern থেকে নিরাপদ automatic correction নিশ্চিত করা যায় না। প্রস্তাবিত পরিবর্তন যাচাই করে intended behavior-এর সঙ্গে পরীক্ষা করুন।",
+      banglaAlternative: alternatives[title] || "এই finding-এর জন্য আলাদা বিকল্প নিশ্চিতভাবে বলা যাচ্ছে না; intended behavior অক্ষুণ্ণ রাখে এমন সমাধান বেছে নিন।",
+      banglaPrevention: prevention[title] || finding.banglaSuggestion + " এই case-এর জন্য focused test যোগ করুন।",
+      banglaRelatedConcept: title + " · " + (issueType === "Syntax pattern" ? "syntax" : issueType === "Runtime risk" ? "runtime" : "programming concept"),
+      banglaExpert: "Language-specific rule: " + ({ c: "C-তে invalid memory access undefined behavior হতে পারে।", cpp: "C++-এ object lifetime ও undefined behavior বিবেচনা করুন।", python: "Python-এ অনেক সমস্যা runtime-এ ধরা পড়ে।", java: "Java-তে reference ও exception semantics বিবেচনা করুন।" }[language] || "নির্বাচিত language-এর semantics যাচাই করুন।")
+    });
+    return details;
+  }
   const bangla = {
     "Missing colon": ["Python-এ control statement বা function-এর পর colon দিতে হয়।", "লাইনের শেষে colon যোগ করুন।"],
     "Possible Python 2 print syntax": ["Python 3-এ print একটি function, তাই parentheses লাগে।", "print(value) ব্যবহার করুন।"],
@@ -24,9 +298,15 @@
     "Potential maintainability concern": ["দীর্ঘ code line বা বড় source file review ও পরিবর্তনকে কঠিন করতে পারে। এটি কেবল আকারভিত্তিক signal।", "ছোট function, পরিষ্কার naming, এবং যৌক্তিক module boundary বিবেচনা করুন।"]
   };
 
-  function analyze(code, language, mode) {
+  function analyze(code, language, mode, diagnosticOutput) {
     const lines = code.split(/\r?\n/);
     const findings = [];
+    const integerVariables = language === "c" || language === "cpp" || language === "java"
+      ? lines.map(function (line) {
+        const declaration = line.match(/\b(?:int|long|short)\s+([A-Za-z_]\w*)\b/);
+        return declaration ? declaration[1] : null;
+      }).filter(Boolean)
+      : [];
     const javaStringVariables = language === "java"
       ? lines.map(function (line) {
         const declaration = line.match(/^\s*(?:final\s+)?String\s+([A-Za-z_]\w*)\b/);
@@ -35,7 +315,7 @@
       : [];
     function add(line, title, explanation, suggestion, replacement, level, certainty) {
       const translations = bangla[title] || ["এই নিয়মটি একটি সম্ভাব্য code pattern শনাক্ত করেছে; এটি compiler বা security verdict নয়।", "প্রাসঙ্গিক code এবং বাস্তব input দিয়ে সতর্কভাবে যাচাই করুন।"];
-      findings.push({
+      const finding = {
         line: line,
         title: title,
         explanation: explanation,
@@ -45,7 +325,9 @@
         certainty: certainty || "potential",
         banglaExplanation: translations[0],
         banglaSuggestion: translations[1]
-      });
+      };
+      finding.details = explanationDetails(finding, lines, mode, language);
+      findings.push(finding);
     }
 
     lines.forEach(function (raw, index) {
@@ -58,10 +340,10 @@
           add(number, "Missing colon", "Python uses a colon to start the indented body of a control statement or definition.", "Add a colon to the end of this line.", raw.replace(/\s*$/, ":"), "beginner", "detected");
         }
         if (/^\s*print\s+[^(:]/.test(raw)) {
-          add(number, "Possible Python 2 print syntax", "In Python 3, print is a function and needs parentheses.", "Use print(value).", raw.replace(/^(\s*)print\s+(.+)$/, "$1print($2)"));
+          add(number, "Possible Python 2 print syntax", "In Python 3, print is a function and needs parentheses.", "Use print(value).", raw.replace(/^(\s*)print\s+(.+)$/, "$1print($2)"), "beginner", "detected");
         }
-        if (/^\s*if\b[^:]*?(?<![=!<>])=(?!=)[^:]*:/.test(raw)) {
-          add(number, "Assignment in condition", "A single equals sign is assignment syntax; a condition usually needs a comparison.", "If you meant to compare values, use ==.", raw.replace(/(?<![=!<>])=(?!=)/, "=="));
+        if (/^\s*if\b[^:]*?(?<![=:!<>])=(?!=)[^:]*:/.test(raw)) {
+          add(number, "Assignment in condition", "A single equals sign is assignment syntax; a condition usually needs a comparison.", "If you meant to compare values, use ==.", raw.replace(/(?<![=:!<>])=(?!=)/, "=="), "beginner", "detected");
         }
       } else {
         if (/^\s*if\s*\([^)]*(?<![=!<>])=(?!=)[^)]*\)/.test(raw)) {
@@ -76,7 +358,13 @@
         if (language === "java" && javaStringVariables.some(function (name) {
           return new RegExp("\\b" + name + "\\s*==\\s*[\"']|[\"'][^\"']*[\"']\\s*==\\s*\\b" + name + "\\b").test(line);
         })) {
-          add(number, "String compared with ==", "Java's == checks whether two references are identical, rather than comparing their text.", "Use .equals() to compare String contents.", null, "intermediate");
+          const equality = raw.match(/(\b[A-Za-z_]\w*\b)\s*==\s*("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')\s*==\s*(\b[A-Za-z_]\w*\b)/);
+          const variable = equality && (equality[1] || equality[4]);
+          const literal = equality && (equality[2] || equality[3]);
+          const replacement = variable && javaStringVariables.indexOf(variable) >= 0
+            ? raw.replace(equality[0], "java.util.Objects.equals(" + variable + ", " + literal + ")")
+            : null;
+          add(number, "String compared with ==", "Java's == checks whether two references are identical, rather than comparing their text.", "Use .equals() to compare String contents.", replacement, "intermediate");
         }
         if (/\bfor\s*\([^;]*\b\w+\s*=\s*0\s*;\s*\w+\s*<=\s*\w+/.test(line)) {
           add(number, "Possible off-by-one loop", "A <= bound can include one extra iteration. For zero-based arrays, the final valid index is length - 1.", "Check whether this condition should use < instead of <=.", raw.replace("<=", "<"), "intermediate");
@@ -90,6 +378,63 @@
           !/[;{}:]$/.test(line) && !/^(?:if|for|while|switch|catch)\b/.test(line)) {
           add(number, "Possible missing semicolon", "This looks like a statement, and statements in this language usually end with a semicolon.", "Check whether this line needs ;.", raw.replace(/\s*$/, ";"));
         }
+      }
+      if ((language === "c" || language === "cpp" || language === "java") && /\b(?:\d+|[A-Za-z_]\w*)\s*\/\s*0+(?:\D|$)/.test(line)) {
+        add(number, "Division by zero", "This expression divides by the literal value zero.", "Guard the denominator so it is nonzero before dividing.", null, "beginner", "detected");
+      } else if ((language === "c" || language === "cpp" || language === "java") && /\b\d+\s*\/\s*\d+\b/.test(line)) {
+        add(number, "Possible integer division", "Integer literals on both sides of / use integer division in this language; for example, 5 / 2 produces 2.", "Use a floating-point operand or explicit conversion if you need a fractional result.", null, "intermediate");
+      }
+      if ((language === "c" || language === "cpp" || language === "java") &&
+          (/^\s*(?:int|long|short)\s+[A-Za-z_]\w*\s*=.*(?:[A-Za-z_]\w*\s*[+*]|[+*]\s*[A-Za-z_]\w*)/.test(raw) ||
+           (integerVariables.length > 0 && new RegExp("^\\s*(?:" + integerVariables.join("|") + ")\\s*(?:\\+=|-=|\\*=)").test(raw)))) {
+        add(number, "Potential integer overflow", "This integer arithmetic uses variable operands or accumulation; large values may exceed the destination type's range.", "Check the maximum possible value and intermediate results before choosing the integer type.", null, "intermediate");
+      }
+      const uninitialized = (language === "c" || language === "cpp") && raw.match(/^\s*(?:int|float|double|char|long|short)\s+([A-Za-z_]\w*)\s*;\s*$/);
+      if (uninitialized) {
+        const variable = uninitialized[1];
+        const laterCode = lines.slice(index + 1).join("\n");
+        const firstMention = new RegExp("\\b" + variable + "\\b").exec(laterCode);
+        const firstWrite = new RegExp("\\b" + variable + "\\s*(?:=|\\+=|-=|\\*=|/=|\\+\\+|--)").exec(laterCode);
+        const selfReadOnFirstWrite = firstWrite && new RegExp("\\b" + variable + "\\s*=\\s*[^;]*\\b" + variable + "\\b").test(laterCode.slice(firstWrite.index));
+        if (firstMention && (!firstWrite || firstMention.index < firstWrite.index || selfReadOnFirstWrite)) {
+          add(number, "Possible uninitialized variable", "This local variable has no initializer, and later code appears to read it before assigning it.", "Initialize it here or assign it on every path before its first read.", null, "intermediate");
+        }
+      }
+      if (/^\s*(?:while\s*\(\s*(?:true|1)\s*\)|while\s+True\s*:)/.test(raw)) {
+        const body = lines.slice(index + 1, Math.min(lines.length, index + 12)).join("\n");
+        if (!/\b(?:break|return|exit)\b/.test(body)) {
+          add(number, "Possible infinite loop", "This loop condition is always true, and no nearby break or return was found.", "Add a reachable exit condition or update the loop so its condition can become false.", null, "intermediate");
+        }
+      }
+    });
+
+    if (language === "c" || language === "cpp" || language === "java") {
+      lines.forEach(function (raw, index) {
+        const definition = raw.match(/^\s*(?:(?:public|private|protected|static|final|inline|virtual|const)\s+)*(?:int|long|short|float|double|char|bool|boolean|String)\s+([A-Za-z_]\w*)\s*\([^;]*\)\s*\{/);
+        if (!definition || definition[1] === "main") return;
+        let depth = 0;
+        const body = [];
+        for (let bodyIndex = index; bodyIndex < lines.length; bodyIndex += 1) {
+          const codeLine = lines[bodyIndex].replace(/\/\/.*$/, "").replace(/"(?:\\.|[^"\\])*"/g, '""');
+          depth += (codeLine.match(/{/g) || []).length;
+          depth -= (codeLine.match(/}/g) || []).length;
+          body.push(codeLine);
+          if (bodyIndex > index && depth <= 0) break;
+        }
+        if (depth <= 0 && !/\breturn\b/.test(body.join("\n"))) {
+          add(index + 1, "Missing return value", "This non-void function appears to have no return statement in its body.", "Return a value compatible with the function's declared type.", null, "intermediate");
+        }
+      });
+    }
+
+    lines.forEach(function (raw, index) {
+      const declaration = raw.match(/^\s*(?:int|float|double|char|long|short|boolean|String|auto|var|let|const)\s+([A-Za-z_]\w*)\s*(?:=[^;]*)?;?\s*$/);
+      if (!declaration || /\b(?:for|while)\s*\(/.test(raw)) return;
+      const name = declaration[1];
+      const laterCode = lines.slice(index + 1).join("\n");
+      const earlierCode = lines.slice(0, index).join("\n");
+      if (!new RegExp("\\b" + name + "\\b").test(laterCode) && !new RegExp("\\b" + name + "\\b").test(earlierCode)) {
+        add(index + 1, "Possible unused variable", "This declared variable does not appear elsewhere in the source.", "Use it in the intended calculation or remove it if it is no longer needed.", null, "intermediate");
       }
     });
 
@@ -178,6 +523,68 @@
       }
     }
 
+    if (diagnosticOutput) {
+      const diagnostic = String(diagnosticOutput);
+      const lineMatch = diagnostic.match(/(?:line\s*[:#]?\s*|:\s*)(\d+)(?::\d+)?/i) ||
+        diagnostic.match(/(?:\.c|\.cc|\.cpp|\.java|\.py):(\d+)(?::\d+)?/i);
+      const lineNumber = lineMatch ? Math.max(1, Math.min(lines.length, Number(lineMatch[1]))) : 1;
+      const hasLine = Boolean(lineMatch);
+      const line = lines[lineNumber - 1] || "";
+      let title = "Compiler/runtime diagnostic";
+      let explanation = "The compiler or runtime reported a failure. Read the first diagnostic and inspect the indicated line plus the line immediately before it.";
+      let suggestion = "Use the diagnostic location and message to inspect the nearby source; later errors may be consequences of the first one.";
+      let level = "beginner";
+      if (/IndexError|ArrayIndexOutOfBounds|index out of range|out of bounds|vector.*range/i.test(diagnostic)) {
+        title = "Runtime index error";
+        explanation = "The runtime reports that an array or collection index is outside its valid range.";
+        suggestion = "Check collection length and correct the index or loop boundary.";
+      } else if (/segmentation fault|access violation|EXC_BAD_ACCESS/i.test(diagnostic)) {
+        title = "Segmentation fault";
+        explanation = "The program tried to access invalid memory, commonly through a bad pointer or out-of-range index.";
+        suggestion = "Validate pointer values, object lifetime, and array bounds near the reported line.";
+        level = "intermediate";
+      } else if (/ZeroDivisionError|division by zero|ArithmeticException/i.test(diagnostic)) {
+        title = "Division by zero runtime";
+        explanation = "The runtime stopped because a division used a zero denominator.";
+        suggestion = "Trace the denominator's value and handle zero before dividing.";
+      } else if (/not declared|undeclared identifier|cannot find symbol|is not defined/i.test(diagnostic)) {
+        title = "Undeclared variable";
+        explanation = "The compiler or interpreter cannot resolve a name used at this location.";
+        suggestion = "Check spelling, capitalization, and whether the declaration is visible in this scope.";
+      } else if (/incompatible types|cannot be converted|TypeError|unsupported operand|has no attribute/i.test(diagnostic)) {
+        title = "Type mismatch";
+        explanation = "This operation receives a value of a type it cannot use as written.";
+        suggestion = "Check the types of the values involved and convert deliberately or change the operation.";
+      } else if (/expected\s+['"`]?;|expected ';'|missing\s+semicolon/i.test(diagnostic)) {
+        title = "Possible missing semicolon";
+        explanation = "The compiler expected a statement terminator at or near this location.";
+        suggestion = "Check this statement and the preceding line for a missing semicolon.";
+      } else if (/missing return statement|control reaches end of non-void|non-void function.*return/i.test(diagnostic)) {
+        title = "Missing return value";
+        explanation = "A function declared to return a value has a path that reaches its end without returning one.";
+        suggestion = "Return a value of the declared type on every reachable path.";
+        level = "intermediate";
+      }
+      const detailFinding = {
+        line: lineNumber,
+        title: title,
+        explanation: explanation,
+        suggestion: suggestion,
+        replacement: title === "Possible missing semicolon" && line && !/;\s*$/.test(line) ? line.replace(/\s*$/, ";") : null,
+        level: level,
+        certainty: "detected",
+        banglaExplanation: "Compiler বা runtime এই failure জানিয়েছে। প্রথম diagnostic এবং তার আশপাশের source line পরীক্ষা করুন।",
+        banglaSuggestion: "প্রথম error-এর location থেকে শুরু করুন; পরের error-গুলো প্রথমটির ফল হতে পারে।"
+      };
+      detailFinding.details = explanationDetails(detailFinding, lines, mode, language);
+      detailFinding.banglaSuggestion = detailFinding.details.bangla[2];
+      if (!hasLine) {
+        detailFinding.details.diagnosis += " The tool output did not include a parseable source line, so line 1 is only a starting point.";
+        detailFinding.details.bangla[0] += " Output থেকে নির্দিষ্ট line বোঝা যায়নি, তাই line 1 শুধু শুরু করার জায়গা।";
+      }
+      findings.push(detailFinding);
+    }
+
     const seen = new Set();
     const unique = findings.filter(function (finding) {
       const key = finding.line + ":" + finding.title;
@@ -186,7 +593,26 @@
       return true;
     });
     const activeMode = levelOrder[mode] === undefined ? "beginner" : mode;
-    const visibleFindings = unique.filter(function (finding) { return levelOrder[finding.level] <= levelOrder[activeMode]; });
+    const foundationalFindings = new Set([
+      "String compared with ==",
+      "Possible off-by-one loop",
+      "Possible array index out of bounds",
+      "Possible integer division",
+      "Potential integer overflow",
+      "Possible uninitialized variable",
+      "Possible unused variable",
+      "Possible infinite loop",
+      "Missing return value",
+      "Undeclared variable",
+      "Type mismatch",
+      "Runtime index error",
+      "Segmentation fault",
+      "Division by zero runtime",
+      "Compiler/runtime diagnostic"
+    ]);
+    const visibleFindings = unique.filter(function (finding) {
+      return levelOrder[finding.level] <= levelOrder[activeMode] || foundationalFindings.has(finding.title);
+    });
     return {
       language: labels[language] || language,
       findings: visibleFindings,
@@ -278,12 +704,164 @@
       : "This statement performs an operation or completes part of a code block.";
   }
 
+  function explainTraceLine(line, language) {
+    const trimmed = line.trim();
+    const assignment = trimmed.match(/^(?:(?:const|let|var|int|long|short|float|double|char|bool|boolean|String|auto)\s+)?([A-Za-z_]\w*)\s*(=|\+=|-=|\*=|\/=|\+\+|--)\s*(.*?);?$/);
+    if (/^(?:if|elif|else\s+if|else|switch|case|default)\b/.test(trimmed)) {
+      return {
+        en: "Branch check: this condition selects which following block can run; values and input determine the chosen path.",
+        bn: "Branch পরীক্ষা: condition অনুযায়ী পরের কোন block চলবে তা বেছে নেয়; value ও input-এর ওপর path নির্ভর করে।"
+      };
+    }
+    const cLoop = trimmed.match(/^for\s*\(\s*(?:int\s+)?([A-Za-z_]\w*)\s*=\s*(-?\d+)\s*;\s*\1\s*(<|<=)\s*(\d+)\s*;\s*(?:\1\+\+|\+\+\1|\1\s*\+=\s*(\d+))\s*\)/);
+    const pyLoop = language === "python" && trimmed.match(/^for\s+([A-Za-z_]\w*)\s+in\s+range\(\s*(-?\d+)\s*(?:,\s*(-?\d+)\s*)?(?:,\s*(-?\d+)\s*)?\):/);
+    if (cLoop) {
+      const start = Number(cLoop[2]);
+      const bound = Number(cLoop[4]);
+      const step = Number(cLoop[5] || 1);
+      const inclusive = cLoop[3] === "<=";
+      const values = [];
+      for (let value = start; (inclusive ? value <= bound : value < bound) && values.length < 20; value += step) values.push(value);
+      return {
+        en: "Loop trace: " + cLoop[1] + " starts at " + start + ", advances by " + step + ", and is checked before each pass. Literal-bound values: " + (values.length ? values.join(", ") + (values.length === 20 ? ", …" : "") : "no iterations") + ".",
+        bn: "Loop trace: " + cLoop[1] + " শুরু হয় " + start + " থেকে, প্রতি ধাপে " + step + " বাড়ে এবং প্রতিটি pass-এর আগে condition পরীক্ষা হয়। Literal bound অনুযায়ী value: " + (values.length ? values.join(", ") + (values.length === 20 ? ", …" : "") : "কোনো iteration নয়") + "।"
+      };
+    }
+    if (pyLoop) {
+      const variable = pyLoop[1];
+      const start = pyLoop[3] === undefined ? 0 : Number(pyLoop[2]);
+      const end = pyLoop[3] === undefined ? Number(pyLoop[2]) : Number(pyLoop[3]);
+      const step = Number(pyLoop[4] || 1);
+      const values = [];
+      for (let value = start; (step > 0 ? value < end : value > end) && values.length < 20; value += step) values.push(value);
+      return {
+        en: "Loop trace: " + variable + " takes the range values " + (values.length ? values.join(", ") + (values.length === 20 ? ", …" : "") : "no iterations") + "; Python excludes the stop value.",
+        bn: "Loop trace: " + variable + " range-এর value নেয় " + (values.length ? values.join(", ") + (values.length === 20 ? ", …" : "") : "কোনো iteration নয়") + "; Python stop value অন্তর্ভুক্ত করে না।"
+      };
+    }
+    if (/^(?:for|while|do)\b/.test(trimmed)) {
+      return {
+        en: "Loop trace: the body repeats according to this condition/iteration rule. Static analysis cannot determine the count when it depends on input or changing runtime values.",
+        bn: "Loop trace: এই condition/iteration rule অনুযায়ী body বারবার চলে। Input বা runtime value-এর ওপর নির্ভর করলে static analysis iteration সংখ্যা নিশ্চিত করতে পারে না।"
+      };
+    }
+    if (/^(?:input|scanf|fscanf|cin|nextInt|nextLine|readLine|read)\b|\b(?:input|scanf|fscanf|cin|nextInt|nextLine|readLine)\s*(?:\(|>>)/.test(trimmed)) {
+      return {
+        en: "Input trace: this line consumes stdin or reads a value. The exact variable state depends on the submitted input and conversion rules.",
+        bn: "Input trace: এই লাইন stdin বা অন্য value পড়ে। Variable-এর সঠিক মান submitted input ও conversion rule-এর ওপর নির্ভর করে।"
+      };
+    }
+    if (/\b(?:print|printf|puts|println|console\.log)\s*\(|\b(?:cout|System\.out)\b/.test(trimmed)) {
+      return {
+        en: "Output trace: this line writes the current value(s) to stdout. Check formatting, newline behavior, and whether this line is reached on every branch.",
+        bn: "Output trace: এই লাইন বর্তমান value stdout-এ লেখে। Formatting, newline এবং প্রতিটি branch-এ লাইনটি চলে কি না যাচাই করুন।"
+      };
+    }
+    if (assignment) {
+      const operator = assignment[2];
+      const enAction = operator === "=" ? "sets" : operator === "++" ? "increments" : operator === "--" ? "decrements" : "updates";
+      const bnAction = operator === "=" ? "মান দেয়" : operator === "++" ? "এক বাড়ায়" : operator === "--" ? "এক কমায়" : "পরিবর্তন করে";
+      return {
+        en: "State change: this line " + enAction + " " + assignment[1] + (assignment[3] ? " using " + assignment[3].replace(/;$/, "") : "") + ". The exact result depends on the current value and path.",
+        bn: "মানের পরিবর্তন: এই লাইন " + assignment[1] + "-এর " + bnAction + (assignment[3] ? " (" + assignment[3].replace(/;$/, "") + " দিয়ে)" : "") + "। সঠিক ফল আগের মান ও execution path-এর ওপর নির্ভর করে।"
+      };
+    }
+    if (/^return\b/.test(trimmed)) {
+      return {
+        en: "Function trace: execution leaves this function here and passes the returned value (if any) to its caller.",
+        bn: "Function trace: execution এখানে function থেকে বের হয় এবং return value (থাকলে) caller-কে দেয়।"
+      };
+    }
+    return {
+      en: explainActiveLine(trimmed, language) + " Its runtime effect depends on whether control reaches this line and on the current values.",
+      bn: (/^[{}]\s*;?$/.test(trimmed) ? "এই brace code block শুরু বা শেষ করে।" :
+        /^#\s*include\b/.test(trimmed) ? "এই header থেকে প্রয়োজনীয় declaration নেওয়া হয়।" :
+        /^(?:import|from)\b/.test(trimmed) ? "এই লাইন প্রয়োজনীয় module বা library import করে।" :
+        /^(?:def|function)\b/.test(trimmed) || /^(?:(?:public|private|protected|static|final|inline|virtual)\s+)*(?:int|long|short|float|double|char|bool|boolean|String|void)\s+\w+\s*\(/.test(trimmed) ? "এই লাইন function বা method define করে; function call হলে এর body চালু হয়।" :
+        /^(?:public|private|protected|static|final|synchronized|abstract|class)\b/.test(trimmed) ? "এই লাইন class, type বা method-এর গঠন নির্ধারণ করে।" :
+        /^(?:const|let|var|int|long|short|float|double|char|bool|boolean|String|auto)\b/.test(trimmed) ? "এই লাইন variable declare করে এবং শুরুতে value দিতে পারে।" :
+        "এই statement program-এর একটি operation সম্পন্ন করে।") + " এটি চলবে কি না এবং ফল কী হবে তা control flow ও বর্তমান value-এর ওপর নির্ভর করে।"
+    };
+  }
+
+  function getLoopStateTraces(activeLines, language) {
+    const knownValues = {};
+    const statesByLine = {};
+    activeLines.forEach(function (item) {
+      const declaration = item.code.match(/^(?:(?:int|long|short|float|double|auto|let|var|const)\s+)?([A-Za-z_]\w*)\s*=\s*(-?\d+)\s*;?$/);
+      if (declaration) knownValues[declaration[1]] = Number(declaration[2]);
+    });
+    activeLines.forEach(function (item, index) {
+      const cLoop = item.code.match(/^for\s*\(\s*(?:int\s+)?([A-Za-z_]\w*)\s*=\s*(-?\d+)\s*;\s*\1\s*(<|<=)\s*(\d+)\s*;\s*(?:\1\+\+|\+\+\1|\1\s*\+=\s*(\d+))\s*\)/);
+      const pyLoop = language === "python" && item.code.match(/^for\s+([A-Za-z_]\w*)\s+in\s+range\(\s*(-?\d+)\s*(?:,\s*(-?\d+)\s*)?(?:,\s*(-?\d+)\s*)?\):/);
+      if (!cLoop && !pyLoop) return;
+      const loopVariable = cLoop ? cLoop[1] : pyLoop[1];
+      const values = [];
+      if (cLoop) {
+        const start = Number(cLoop[2]);
+        const bound = Number(cLoop[4]);
+        const step = Number(cLoop[5] || 1);
+        for (let value = start; (cLoop[3] === "<=" ? value <= bound : value < bound) && values.length < 20; value += step) values.push(value);
+      } else {
+        const start = pyLoop[3] === undefined ? 0 : Number(pyLoop[2]);
+        const end = pyLoop[3] === undefined ? Number(pyLoop[2]) : Number(pyLoop[3]);
+        const step = Number(pyLoop[4] || 1);
+        for (let value = start; (step > 0 ? value < end : value > end) && values.length < 20; value += step) values.push(value);
+      }
+      if (!values.length) return;
+      let closingIndex = activeLines.length;
+      if (cLoop) {
+        let depth = 0;
+        for (let bodyIndex = index; bodyIndex < activeLines.length; bodyIndex += 1) {
+          depth += (activeLines[bodyIndex].code.match(/{/g) || []).length;
+          depth -= (activeLines[bodyIndex].code.match(/}/g) || []).length;
+          if (bodyIndex > index && depth <= 0) {
+            closingIndex = bodyIndex;
+            break;
+          }
+        }
+      } else {
+        const indent = item.indent;
+        for (let bodyIndex = index + 1; bodyIndex < activeLines.length; bodyIndex += 1) {
+          if (activeLines[bodyIndex].indent <= indent) {
+            closingIndex = bodyIndex;
+            break;
+          }
+        }
+      }
+      if (closingIndex !== index + 2) return;
+      for (let bodyIndex = index + 1; bodyIndex < closingIndex; bodyIndex += 1) {
+        const update = activeLines[bodyIndex].code.match(/^([A-Za-z_]\w*)\s*(\+=|-=)\s*([A-Za-z_]\w*|-?\d+)\s*;?$/);
+        if (!update || typeof knownValues[update[1]] !== "number") continue;
+        const operandIsLoop = update[3] === loopVariable;
+        const operand = operandIsLoop ? null : Number(update[3]);
+        if (!operandIsLoop && !Number.isFinite(operand)) continue;
+        const state = [knownValues[update[1]]];
+        values.forEach(function (loopValue) {
+          const change = operandIsLoop ? loopValue : operand;
+          state.push(update[2] === "+=" ? state[state.length - 1] + change : state[state.length - 1] - change);
+        });
+        statesByLine[activeLines[bodyIndex].lineNumber] = {
+          en: "Known-value trace: " + update[1] + " changes from " + state.join(" → ") + " across these literal loop values. This is a static calculation for the recognized simple loop.",
+          bn: "নির্দিষ্ট মানের trace: পরিচিত literal loop value অনুযায়ী " + update[1] + "-এর মান " + state.join(" → ") + " হয়। এটি শনাক্ত করা সহজ loop-এর static হিসাব।"
+        };
+        knownValues[update[1]] = state[state.length - 1];
+      }
+    });
+    return statesByLine;
+  }
+
   function analyzeCodeStructure(code, language) {
     const commentState = { inBlockComment: false };
     const activeLines = code.split(/\r?\n/).map(function (source, index) {
       const clean = stripLineComments(source, language, commentState).trim();
-      return clean ? { lineNumber: index + 1, code: clean } : null;
+      return clean ? {
+        lineNumber: index + 1,
+        code: clean,
+        indent: source.length - source.trimStart().length
+      } : null;
     }).filter(Boolean);
+    const loopStateTraces = getLoopStateTraces(activeLines, language);
 
     const functionNames = new Set();
     const functionDefinitionLines = new Set();
@@ -359,10 +937,13 @@
         };
       }),
       lineByLine: activeLines.map(function (item) {
+        const trace = loopStateTraces[item.lineNumber] || explainTraceLine(item.code, language);
         return {
           lineNumber: item.lineNumber,
           code: item.code,
-          explanation: explainActiveLine(item.code, language)
+          explanation: explainActiveLine(item.code, language),
+          trace: trace.en,
+          traceBangla: trace.bn
         };
       })
     };
