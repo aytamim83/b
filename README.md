@@ -1,6 +1,6 @@
 # BugNex - Programming Learning & Debugging Platform
 
-BugNex is a learning and debugging platform for beginner, intermediate, advanced, and professional programmers. It supports C, C++, Java, and Python execution with custom stdin, local rule-based line explanations, a searchable error library, learning topics, level-tagged debugging challenges, and a personal growth report. Email profiles and debugging history are stored only in this browser; no login email or Supabase Auth session is used.
+BugNex is a local-first learning and debugging platform for beginner, intermediate, advanced, and professional programmers. It supports C, C++, Java, and Python execution with custom stdin, local rule-based line explanations, a searchable error library, learning topics, level-tagged debugging challenges, and a personal growth report. Email profiles and debugging history are stored only in this browser.
 
 ## Learning and analysis features
 
@@ -49,13 +49,10 @@ The dashboard's clean-run rate, top language, coding streak, recent local review
 
 ## Local profile and debugging history
 
-- **Continue** stores the normalized email in `localStorage` as `bugnex_user_email`; it does not call Supabase Auth or send any email.
+- **Continue** stores the normalized email in `localStorage` as `bugnex_user_email`; it does not send any email.
 - Review records are stored in browser `localStorage` under an email-specific key. The latest 50 reviews are retained; history can be searched, deleted, and cleared in the app.
 - Personal bug notes use a separate email-specific localStorage key. Challenge solves, completed lessons, and quiz attempts are stored locally for progression and personal score summaries.
 - Closing the browser does not remove local data, but clearing site data or changing browsers/devices does. Local profiles are not verified or private: anyone using the same browser can enter the same email and view its saved history. Do not store secrets or sensitive code.
-- The legacy `public.debugging_history` table still uses `user_id` and Supabase RLS, but the app no longer reads or writes that table.
-
-Supabase is not required for local profiles, bug notes, code execution, debugging history, progression, quiz history, or personal scores.
 
 ## Run locally
 
@@ -90,4 +87,4 @@ After deploying the Vercel function:
 13. Complete multiple-choice and written interview questions, then reload and verify attempt history and incorrect-answer review persist.
 14. Complete a short coding-speed test, reload, and confirm its WPM/accuracy history and duration-specific best persist.
 
-Core execution, analyzer, local history, and personal progress features work without Supabase credentials.
+Core execution, analyzer, local history, and personal progress use no database or cloud-account credentials. Code submission still requires the Wandbox execution route described above.

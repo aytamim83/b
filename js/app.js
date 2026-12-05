@@ -19,7 +19,6 @@
     ["⌁", "Pointers", "Pointers store memory addresses. In C and C++, using an invalid, uninitialized, or expired address can cause undefined behavior.", "Know what an address points to, how long that object lives, and who owns it."],
     ["⤺", "Recursion", "A recursive function solves a problem by calling itself on a smaller case. Every call path needs progress toward a base case.", "Identify the base case and verify that each recursive step makes the input smaller."]
   ];
-  const topicKeys = ["syntax-errors", "logical-errors", "runtime-errors", "variables", "loops", "functions", "arrays", "pointers", "recursion"];
   const readList = function (key) {
     try {
       const value = JSON.parse(localStorage.getItem(key) || "[]");
@@ -108,11 +107,6 @@
       notifyStorageFailure(error);
       return false;
     }
-  }
-
-  function progressionSnapshot() {
-    const user = window.BugnexAuth && window.BugnexAuth.getUser();
-    return user && window.BugNexProgression ? window.BugNexProgression.getSnapshot(user.id) : null;
   }
 
   function getDailyChallengeIndex() {
@@ -375,10 +369,8 @@
   function renderStats() {
     $("#library-count").textContent = window.ERROR_LIBRARY.length;
     $("#library-total").textContent = window.ERROR_LIBRARY.length;
-    const progression = progressionSnapshot();
-    const user = window.BugnexAuth && window.BugnexAuth.getUser();
-    const learningCount = user && progression ? progression.completed_learning_activities : completedTopics.length;
-    const challengeCount = user && progression ? progression.completed_challenges : completedChallenges.length;
+    const learningCount = completedTopics.length;
+    const challengeCount = completedChallenges.length;
     $("#learning-pill").textContent = learningCount + " / " + topicList.length + " completed";
     $("#challenge-score").textContent = challengeCount;
     renderGrowthReport();
@@ -464,25 +456,13 @@
         window.dispatchEvent(new CustomEvent("bugnex-local-activity-updated"));
         renderLearning();
         renderStats();
-        const user = window.BugnexAuth && window.BugnexAuth.getUser();
-        if (!wasDone && user && window.BugNexProgression) {
-          window.BugNexProgression.completeLearningTopic(topicKeys[index]).then(function (result) {
-            if (result && result.xp_awarded > 0) toast("Learning milestone saved · +" + result.xp_awarded + " XP.");
-          }).catch(function (error) {
-            toast("Saved on this device; account XP was not awarded. " + (error.message || ""), "warning");
-          });
-        }
       });
     });
   }
 
   function renderChallenge() {
     const challenge = window.DEBUG_CHALLENGES[currentChallenge];
-    const user = window.BugnexAuth && window.BugnexAuth.getUser();
-    const progression = progressionSnapshot();
-    const done = user
-      ? !!(progression && progression.completed_challenge_keys.includes(challenge.id))
-      : completedChallenges.includes(challenge.id);
+    const done = completedChallenges.includes(challenge.id);
     $("#challenge-container").innerHTML = '<article class="panel challenge-card"><div class="challenge-top"><div class="challenge-tags"><span class="language-tag lang-' + challenge.language.toLowerCase().replace("+", "p") + '">' + esc(challenge.language) + '</span><span class="difficulty-tag">' + esc(challenge.level || "Beginner") + '</span></div><span>CHALLENGE ' + (currentChallenge + 1) + ' <i>/ ' + window.DEBUG_CHALLENGES.length + '</i></span></div><h2>Find the bug.</h2><p>' + esc(challenge.question) + '</p><pre class="challenge-code"><code>' + esc(challenge.code) + '</code></pre><div class="answer-options">' + challenge.options.map(function (option, index) {
       return '<button class="answer-option" data-answer="' + index + '"' + (done ? " disabled" : "") + '><span class="option-letter">' + String.fromCharCode(65 + index) + '</span>' + esc(option) + '</button>';
     }).join("") + '</div><div id="challenge-feedback"></div><div class="challenge-footer"><span>' + (done ? "✓ Already completed" : "Choose the best answer to continue") + '</span><button class="button button-secondary" id="next-challenge">' + (currentChallenge === window.DEBUG_CHALLENGES.length - 1 ? "Start over" : "Next challenge") + ' →</button></div></article>';
@@ -491,7 +471,7 @@
       button.addEventListener("click", function () {
         const correct = Number(button.dataset.answer) === challenge.answer;
         saveLocalQuizAttempt(challenge, correct);
-        if (correct && !user && !completedChallenges.includes(challenge.id)) {
+        if (correct && !completedChallenges.includes(challenge.id)) {
           completedChallenges = completedChallenges.concat(challenge.id);
           localStorage.setItem(KEYS.challenges, JSON.stringify(completedChallenges));
           const history = readList("codebug-challenge-history").filter(function (item) { return item.challenge_id !== challenge.id; });
@@ -499,24 +479,6 @@
           localStorage.setItem("codebug-challenge-history", JSON.stringify(history));
           window.dispatchEvent(new CustomEvent("bugnex-local-activity-updated"));
           renderStats();
-        }
-        if (user) {
-          window.BugnexAuth.submitQuiz({
-            category: "Debugging Challenge",
-            totalQuestions: 1,
-            correctAnswers: correct ? 1 : 0
-          }).then(function (saveResult) {
-            if (saveResult && saveResult.error) toast(saveResult.error.message || "Could not save quiz result.", "warning");
-          }).catch(function (error) {
-            toast(error.message || "Could not save quiz result.", "warning");
-          });
-          if (correct && window.BugNexProgression) {
-            window.BugNexProgression.completeChallenge(challenge.id, Number(button.dataset.answer)).then(function (result) {
-              if (result && result.xp_awarded > 0) toast("Challenge verified · +" + result.xp_awarded + " XP.");
-            }).catch(function (error) {
-              toast("Challenge solved, but account XP could not be verified. " + (error.message || ""), "warning");
-            });
-          }
         }
         $$(".answer-option").forEach(function (option) { option.disabled = true; });
         button.classList.add(correct ? "answer-correct" : "answer-wrong");

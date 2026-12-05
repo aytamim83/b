@@ -300,8 +300,7 @@
 
   window.BugNexProgression = {
     load: render,
-    renderProfile: render,
-    getSnapshot: function () { return null; }
+    renderProfile: render
   };
   render();
 })();

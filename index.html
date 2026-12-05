@@ -14,7 +14,6 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <div class="developer-ribbon">DEVELOPED BY <strong>TAMIM</strong></div>
   <svg class="ambient-circuit" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <g fill="none" stroke="url(#circuit-gradient)" stroke-width="1">
       <path d="M1060 0v92h-84v68h-92v100h-82" />
@@ -81,6 +80,7 @@
     </aside>
 
     <main class="main-area">
+      <div class="developer-ribbon">DEVELOPED BY <strong>TAMIM</strong></div>
       <header class="topbar">
         <button class="icon-button mobile-menu" id="menu-toggle" aria-label="Open navigation">☰</button>
         <div class="breadcrumb"><span>Workspace</span><i>/</i><strong id="current-page">Overview</strong></div>
@@ -376,7 +376,6 @@ int main(void) {
               <div class="backup-actions"><button class="button button-secondary" id="export-backup" type="button">↓ &nbsp; Export Backup (.json)</button><button class="button button-secondary" id="import-backup" type="button">↑ &nbsp; Import Backup (.json)</button><input id="backup-file" class="sr-only" type="file" accept=".json,application/json" tabindex="-1"></div>
               <p class="backup-warning">Backups can contain your code and local profile labels. Store the file safely; importing replaces BugNex data currently in this browser.</p>
             </article>
-            <div id="account-content"></div>
         </section>
 
         <section class="view-panel" id="view-history" data-title="Debugging history">
@@ -444,10 +443,8 @@ int main(void) {
     <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
   </div>
   <script src="js/database.js"></script>
-  <script src="js/debugger.js?v=9"></script>
+  <script src="js/debugger.js"></script>
   <script src="js/challenges.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script src="js/supabase.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/progression.js"></script>
   <script src="js/bug-reports.js"></script>

@@ -126,8 +126,6 @@
   updateIdentity();
 
   window.BugnexAuth = {
-    getUser: function () { return null; },
-    getProfile: function () { return null; },
     getLocalProfile: function () { return localProfile ? { email: localProfile.email } : null; },
     openModal: openModal,
     logout: logout

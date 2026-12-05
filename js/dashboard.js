@@ -1,20 +1,16 @@
 (function () {
   const $ = function (selector, root) { return (root || document).querySelector(selector); };
-  const supabase = window.BugNexSupabase.client;
 
-  function displayName(user, profile) {
-    return profile && profile.display_name ||
-      user && user.user_metadata && user.user_metadata.full_name ||
-      user && user.email && user.email.split("@")[0] ||
-      "BugNex developer";
+  function displayName(profile) {
+    return profile && profile.email ? profile.email.split("@")[0] : "BugNex developer";
   }
 
-  function renderWelcome(user, profile) {
+  function renderWelcome(profile) {
     const now = new Date();
     const hour = now.getHours();
     const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
-    $("#welcome-title").textContent = user ? "Welcome back, " + displayName(user, profile) + "!" : "Welcome to BugNex.";
-    $("#welcome-message").textContent = user
+    $("#welcome-title").textContent = profile ? "Welcome back, " + displayName(profile) + "!" : "Welcome to BugNex.";
+    $("#welcome-message").textContent = profile
       ? greeting + ". Here’s your recent review activity and developer progress."
       : "Your focused workspace for clearer debugging and steady progress.";
     $("#welcome-date").textContent = now.toLocaleDateString([], {
@@ -159,9 +155,8 @@
   }
 
   function loadDashboard() {
-    const user = window.BugnexAuth && window.BugnexAuth.getUser();
-    const profile = window.BugnexAuth && window.BugnexAuth.getProfile();
-    renderWelcome(user, profile);
+    const profile = window.BugnexAuth && window.BugnexAuth.getLocalProfile();
+    renderWelcome(profile);
     try {
       const rows = window.BugNexHistory ? window.BugNexHistory.getEntries() : [];
       renderLocalDashboard(rows);
@@ -184,50 +179,6 @@
   function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, function (char) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
-    });
-  }
-
-  function formatDate(value) {
-    if (!value) return "Unknown";
-    return new Date(value).toLocaleString([], { year: "numeric", month: "short", day: "numeric" });
-  }
-
-  async function loadAccount() {
-    const user = window.BugnexAuth && window.BugnexAuth.getUser();
-    if (!user) {
-      $("#account-content").innerHTML = '<article class="panel account-card"><h2>Sign in required</h2><p class="lead">Log in to view your personal dashboard.</p><button class="button button-primary" id="account-login">Log in</button></article>';
-      $("#account-login").addEventListener("click", function () { window.BugnexAuth.openModal("login"); });
-      return;
-    }
-    const [profileResult, debugResult, quizResult] = await Promise.all([
-      supabase.from("profiles").select("display_name, created_at").eq("id", user.id).maybeSingle(),
-      supabase.from("debugging_history").select("id", { count: "exact", head: true }).eq("user_id", user.id),
-      supabase.from("quiz_results").select("score", { count: "exact" }).eq("user_id", user.id)
-    ]);
-    if (profileResult.error) throw profileResult.error;
-    if (debugResult.error) throw debugResult.error;
-    if (quizResult.error) throw quizResult.error;
-    const profile = profileResult.data || {};
-    const name = profile.display_name || user.user_metadata.full_name || "BugNex User";
-    const quizRows = quizResult.data || [];
-    const totalQuizScore = quizRows.reduce(function (sum, row) { return sum + Number(row.score || 0); }, 0);
-    $("#account-content").innerHTML =
-      '<div class="account-grid"><article class="panel account-card"><div class="account-identity"><span class="avatar">' + escapeHtml(name.slice(0, 2).toUpperCase()) + '</span><div><h2 id="account-name">' + escapeHtml(name) + '</h2><p>' + escapeHtml(user.email) + '</p></div></div>' +
-      '<form class="profile-form" id="profile-form"><label>Display name<input id="display-name" maxlength="60" minlength="2" value="' + escapeHtml(name) + '" required></label><button class="button button-primary" type="submit">Save display name</button></form></article>' +
-      '<article class="panel account-card profile-meta"><div><small>ACCOUNT CREATED</small><strong>' + escapeHtml(formatDate(profile.created_at || user.created_at)) + '</strong></div><div><small>DEBUGGING SESSIONS</small><strong>' + (debugResult.count || 0) + '</strong></div><div><small>QUIZ ATTEMPTS</small><strong>' + (quizResult.count || 0) + '</strong></div><div><small>TOTAL QUIZ SCORE</small><strong>' + totalQuizScore + '</strong></div></article></div>';
-    $("#profile-form").addEventListener("submit", async function (event) {
-      event.preventDefault();
-      const button = event.currentTarget.querySelector("button");
-      button.disabled = true;
-      try {
-        await window.BugnexAuth.updateDisplayName($("#display-name").value);
-        $("#account-name").textContent = $("#display-name").value.trim();
-        if (window.BugNexToast) window.BugNexToast("Display name updated.");
-      } catch (error) {
-        if (window.BugNexToast) window.BugNexToast(error.message || "Could not update name.", "warning");
-      } finally {
-        button.disabled = false;
-      }
     });
   }
 
@@ -301,13 +252,7 @@
   });
   window.addEventListener("bugnex-auth-change", function () {
     loadDashboard();
-    if (window.BugnexAuth.getUser()) loadAccount().catch(function (error) {
-      if (window.BugNexToast) window.BugNexToast(error.message || "Could not load account data.", "warning");
-    });
-    else {
-      $("#account-content").innerHTML = "";
-      loadQuizHistory();
-    }
+    loadQuizHistory();
   });
-  window.BugNexDashboard = { loadDashboard: loadDashboard, loadAccount: loadAccount, loadQuizHistory: loadQuizHistory, getLocalQuizAttempts: getLocalQuizAttempts };
+  window.BugNexDashboard = { loadDashboard: loadDashboard, loadQuizHistory: loadQuizHistory, getLocalQuizAttempts: getLocalQuizAttempts };
 })();
