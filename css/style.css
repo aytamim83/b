@@ -368,8 +368,9 @@ h1 { margin-bottom: 9px; font-size: clamp(29px, 3.2vw, 40px); line-height: 1.12;
 .credit-line strong { color: var(--text); }
 .developer-badge { flex-shrink: 0; padding: 8px 11px; border: 1px solid rgba(177,132,255,.2); border-radius: 20px; color: #c5a5ff; background: rgba(177,132,255,.065); font-size: 8px; font-weight: 700; letter-spacing: .8px; }
 .developer-card { display: grid; grid-template-columns: 136px minmax(0, 1fr); align-items: start; gap: 25px; max-width: 930px; margin: 0 auto; padding: clamp(22px, 4vw, 40px); background: linear-gradient(130deg, rgba(81,217,237,.045), transparent 50%), var(--surface); }
-.developer-avatar { position: relative; display: grid; width: 120px; height: 120px; place-items: center; overflow: hidden; border: 1px solid rgba(81,217,237,.3); border-radius: 24px; color: #e4faff; background: linear-gradient(145deg, rgba(81,217,237,.22), rgba(116,136,255,.2) 60%, rgba(177,132,255,.15)); box-shadow: inset 0 0 34px rgba(81,217,237,.08), 0 12px 28px rgba(0,0,0,.15); font: 700 31px var(--font-display); letter-spacing: -1px; }
-.developer-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
+.developer-avatar { display: grid; grid-template: 1fr / 1fr; width: 120px; height: 120px; place-items: center; overflow: hidden; border: 1px solid rgba(81,217,237,.3); border-radius: 24px; color: #e4faff; background: linear-gradient(145deg, rgba(81,217,237,.22), rgba(116,136,255,.2) 60%, rgba(177,132,255,.15)); box-shadow: inset 0 0 34px rgba(81,217,237,.08), 0 12px 28px rgba(0,0,0,.15); font: 700 31px var(--font-display); letter-spacing: -1px; }
+.developer-avatar img, .developer-initials { grid-area: 1 / 1; }
+.developer-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
 .developer-initials { display: grid; width: 100%; height: 100%; place-items: center; }
 .developer-details { min-width: 0; }
 .developer-kicker { margin-bottom: 7px; color: var(--cyan); font-size: 8px; font-weight: 700; letter-spacing: 1.35px; }
