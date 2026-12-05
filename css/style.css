@@ -1197,6 +1197,38 @@ html[data-theme="light"] .dsa-tree-node circle, html[data-theme="light"] .dsa-gr
 .flow-step-explanation { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
 .flow-step-explanation .eyebrow { margin-bottom: 5px; color: var(--cyan); }
 .flow-step-explanation > p:last-child { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.7; }
+.line-visualizer { margin-top: 20px; padding: clamp(14px, 2.4vw, 22px); }
+.line-visualizer .panel-heading { align-items: flex-start; }
+.line-visualizer .panel-heading h2 { margin: 0; font-size: 19px; }
+.line-visualizer-subtitle { margin: 6px 0 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+.line-visualizer-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.line-visualizer-controls button:disabled { opacity: .48; cursor: not-allowed; transform: none; }
+.line-step-counter { margin-left: auto; color: var(--cyan); font: 600 10px var(--font-mono); }
+.line-visualizer-status { margin: 10px 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+.line-visualizer-status.success { color: var(--green); }
+.line-visualizer-status.error { color: #ff9aab; }
+.line-transition { margin: 10px 0 13px; padding: 11px 13px; border: 1px solid rgba(81,217,237,.25); border-radius: 8px; color: #c8f6ff; background: linear-gradient(100deg, rgba(81,217,237,.09), rgba(116,136,255,.055)); font-size: 10px; font-weight: 600; line-height: 1.6; }
+.line-visualizer-workspace { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(240px, .8fr); gap: 13px; }
+.line-source-card, .line-snapshot > section { min-width: 0; padding: 13px; border: 1px solid var(--border); border-radius: 8px; background: rgba(255,255,255,.015); }
+.line-source-card h3, .line-snapshot h3 { margin: 0 0 9px; color: #aab8cf; font-size: 9px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; }
+.line-source-view { max-height: 420px; margin: 0; overflow: auto; border: 1px solid rgba(149,166,199,.1); border-radius: 6px; color: #b8d7e3; background: #0b111e; font: 10px/1.85 var(--font-mono); }
+.line-source-row { display: grid; grid-template-columns: 19px 34px minmax(0, 1fr); min-width: max-content; padding: 1px 9px; white-space: pre; }
+.line-source-row > b { color: #687992; font: 10px/1.85 var(--font-mono); text-align: center; }
+.line-source-row > i { margin-right: 10px; color: #63728b; font-style: normal; text-align: right; user-select: none; }
+.line-source-row > code { color: inherit; font: inherit; }
+.line-source-row.is-active { color: #f0fdff; background: rgba(81,217,237,.15); box-shadow: inset 3px 0 var(--cyan), 0 0 15px rgba(81,217,237,.08); }
+.line-source-row.is-active > b, .line-source-row.is-active > i { color: var(--cyan); }
+.line-snapshot { display: grid; align-content: start; gap: 10px; }
+.line-variable-list { display: grid; gap: 6px; margin: 0; }
+.line-variable-list > div { display: grid; grid-template-columns: minmax(52px, .4fr) minmax(0, 1fr); gap: 9px; padding: 8px; border: 1px solid var(--border); border-radius: 6px; background: rgba(255,255,255,.018); }
+.line-variable-list dt { color: var(--cyan); font: 10px var(--font-mono); }
+.line-variable-list dd { min-width: 0; margin: 0; overflow-wrap: anywhere; color: var(--text); font: 10px/1.5 var(--font-mono); }
+.line-output { min-height: 32px; max-height: 140px; margin: 0; overflow: auto; color: #baf3d5; font: 10px/1.6 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.line-explanation { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.7; }
+html[data-theme="light"] .line-source-view { color: #33475e; background: #f0f3f8; }
+html[data-theme="light"] .line-source-row.is-active { color: #102c37; }
+@media (max-width: 760px) { .line-visualizer-workspace { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .line-step-counter { width: 100%; margin: 3px 0 0; } }
 
 .interview-setup { margin-bottom: 14px; }
 .interview-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }

@@ -168,6 +168,7 @@
       $("#debug-stdin").value = payload.stdin;
       $("#debug-expected").value = "";
       $("#debug-language-label").textContent = languageLabel(payload.language);
+      window.CodeBugDebugger.invalidateExecutionVisualizer();
       updateGutter($("#debug-code"), $("#debug-gutter"), $("#debug-char-count"));
       $("#debug-results").innerHTML = "";
       toast("Shared snippet loaded. Check it before running; links may contain sensitive code.", "warning");
@@ -729,6 +730,7 @@
     $$(".explanation-language button", output).forEach(function (button) {
       button.addEventListener("click", function () {
         setStoredValue(KEYS.explanation, button.dataset.explanationLanguage);
+        window.dispatchEvent(new CustomEvent("bugnex-explanation-language-change"));
         renderAnalysisResult(result, code, language, execution, reportData, structure);
         if (execution) renderExecutionResult(execution, structure, reportData, button.dataset.explanationLanguage === "bn");
       });
@@ -959,6 +961,7 @@
     $("#debug-expected").value = "";
     $("#debug-language").value = language;
     $("#debug-language-label").textContent = languageLabel(language);
+    window.CodeBugDebugger.invalidateExecutionVisualizer();
     updateGutter($("#debug-code"), $("#debug-gutter"), $("#debug-char-count"));
     $("#debug-results").innerHTML = "";
 
@@ -1324,6 +1327,7 @@
       return;
     }
     editor.value = snippet;
+    if (editor.id === "debug-code") editor.dispatchEvent(new Event("input", { bubbles: true }));
     if (editor.id === "debug-code") {
       updateGutter(editor, $("#debug-gutter"), $("#debug-char-count"));
       $("#debug-results").innerHTML = "";
@@ -1426,6 +1430,7 @@
   $("#daily-challenge-open").addEventListener("click", openDailyChallenge);
   $("#clear-debugger").addEventListener("click", function () {
     $("#debug-code").value = "";
+    $("#debug-code").dispatchEvent(new Event("input", { bubbles: true }));
     $("#debug-stdin").value = "";
     $("#debug-expected").value = "";
     updateGutter($("#debug-code"), $("#debug-gutter"), $("#debug-char-count"));

@@ -949,9 +949,304 @@
     };
   }
 
+  function visualizerLanguage() {
+    return localStorage.getItem("bugnex-explanation-language") === "bn" ? "bn" : "en";
+  }
+
+  function generateExecutionSteps(code, language) {
+    if (!window.BugNexCodeFlow || typeof window.BugNexCodeFlow.trace !== "function") {
+      throw new Error("The local trace engine is unavailable. Reload BugNex and try again.");
+    }
+    const sourceLines = code.split(/\r?\n/);
+    const frames = window.BugNexCodeFlow.trace(code, language);
+    function firstBranchLine(line) {
+      for (let index = line; index < sourceLines.length; index += 1) {
+        const candidate = sourceLines[index].trim();
+        if (!candidate || /^(?:#|\/\/|\/\*|\*\/)/.test(candidate) || candidate === "{") continue;
+        if (/^(?:}|else\b)/.test(candidate)) return null;
+        return index + 1;
+      }
+      return null;
+    }
+    let output = [];
+    return frames.map(function (frame, index) {
+      if (/^Output displays /.test(frame.description)) {
+        output = output.concat([frame.description.replace(/^Output displays /, "").replace(/\.$/, "")]);
+      }
+      return {
+        line: frame.line,
+        source: sourceLines[frame.line - 1] || "",
+        description: frame.description,
+        values: frame.values || {},
+        output: output.slice(),
+        branchBodyLine: /^if\b/.test(String(frame.source || "").trim()) ? firstBranchLine(frame.line) : null,
+        next: frames[index + 1] || null
+      };
+    });
+  }
+
+  function escapeVisualizerHtml(value) {
+    return String(value).replace(/[&<>"']/g, function (character) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character];
+    });
+  }
+
+  function loopCondition(line, values) {
+    const condition = line.match(/\b(?:for\s*\([^;]*;\s*|while\s*\(?)([A-Za-z_]\w*)\s*(<=|<|>=|>|==|!=)\s*(-?\d+|[A-Za-z_]\w*)\b/);
+    if (!condition || typeof values[condition[1]] !== "number") return "";
+    const value = values[condition[1]];
+    const bound = /^-?\d+$/.test(condition[3]) ? Number(condition[3]) : values[condition[3]];
+    if (typeof bound !== "number") return "";
+    const passed = condition[2] === "<" ? value < bound
+      : condition[2] === "<=" ? value <= bound
+        : condition[2] === ">" ? value > bound
+          : condition[2] === ">=" ? value >= bound
+            : condition[2] === "==" ? value === bound : value !== bound;
+    return condition[1] + " " + condition[2] + " " + bound + " is " + (passed ? "true" : "false");
+  }
+
+  function transitionFor(step, next, language) {
+    const bangla = language === "bn";
+    const lineLabel = bangla ? "লাইন " : "Line ";
+    const description = step.description;
+    if (!next) return bangla ? "প্রোগ্রামের trace সম্পূর্ণ।" : "The trace is complete.";
+    const condition = loopCondition(step.source, step.values);
+    if (/while condition is true/.test(description)) {
+      if (next.line <= step.line) {
+        const nextCondition = loopCondition(next.source, next.values);
+        return bangla
+          ? "Loop back → " + lineLabel + next.line + " (শর্ত সত্য, loop আবার চলছে)"
+          : "Loop back → " + lineLabel + next.line + (nextCondition ? " (" + nextCondition + ", repeating loop)" : " (repeating loop)");
+      }
+      return bangla
+        ? "Loop body-তে প্রবেশ → " + lineLabel + next.line + " (শর্ত সত্য)"
+        : "Enter loop body → " + lineLabel + next.line + (condition ? " (" + condition + ")" : " (condition true)");
+    }
+    if (/while condition is false/.test(description)) {
+      return bangla
+        ? "শর্ত মিথ্যা → " + lineLabel + next.line + " (loop থেকে বের হচ্ছে)"
+        : "Condition false → Jumping to " + lineLabel + next.line + " (exiting loop" + (condition ? "; " + condition : "") + ")";
+    }
+    if (/Condition is true/.test(description)) {
+      return bangla
+        ? "শর্ত সত্য → " + lineLabel + next.line + " (if branch নেওয়া হয়েছে)"
+        : "Branch taken → " + lineLabel + next.line + " (if condition met)";
+    }
+    if (/Condition is false/.test(description)) {
+      return bangla
+        ? "শর্ত মিথ্যা → " + lineLabel + (step.branchBodyLine || next.line) +
+          " (branch বাদ; পরের চলমান লাইন " + next.line + ")"
+        : "Skipped → " + lineLabel + (step.branchBodyLine || next.line) +
+          " (condition false, moving to " + lineLabel + next.line + ")";
+    }
+    if (/Loop condition is false|Loop finished/.test(description)) {
+      return bangla
+        ? "শর্ত মিথ্যা → " + lineLabel + next.line + " (loop থেকে বের হচ্ছে)"
+        : "Condition false → Jumping to " + lineLabel + next.line + " (exiting loop" + (condition ? "; " + condition : "") + ")";
+    }
+    if (/Loop iteration/.test(next.description) && next.line < step.line) {
+      const nextCondition = loopCondition(next.source, next.values);
+      return bangla
+        ? "Loop back → " + lineLabel + next.line + " (শর্ত সত্য, loop আবার চলছে)"
+        : "Loop back → " + lineLabel + next.line + (nextCondition ? " (" + nextCondition + ", repeating loop)" : " (repeating loop)");
+    }
+    if (/Loop iteration/.test(next.description) && next.line === step.line) {
+      return bangla
+        ? "Iteration শুরু → " + lineLabel + next.line + " (পরের loop value)"
+        : "Loop iteration starts → " + lineLabel + next.line + " (set the next loop value)";
+    }
+    if (/Loop iteration/.test(next.description)) {
+      return bangla
+        ? "Loop body-তে প্রবেশ → " + lineLabel + next.line + " (পরের iteration)"
+        : "Enter loop body → " + lineLabel + next.line + " (next iteration)";
+    }
+    if (next.line <= step.line && /^(for|while)\b/.test(next.source.trim())) {
+      const nextCondition = loopCondition(next.source, next.values);
+      if (/Loop condition is false|Loop finished|while condition is false/.test(next.description)) {
+        return bangla
+          ? "Loop-এর exit condition পরীক্ষা → " + lineLabel + next.line + " (শর্ত মিথ্যা)"
+          : "Loop exit check → " + lineLabel + next.line + (nextCondition ? " (" + nextCondition + ")" : " (condition false)");
+      }
+      return bangla
+        ? "Loop back → " + lineLabel + next.line + " (শর্ত সত্য, loop আবার চলছে)"
+        : "Loop back → " + lineLabel + next.line + (nextCondition ? " (" + nextCondition + ", repeating loop)" : " (repeating loop)");
+    }
+    return bangla
+      ? "পরের ধাপ → " + lineLabel + next.line + " (পরবর্তী statement)"
+      : "Next → " + lineLabel + next.line + " (continue to the next statement)";
+  }
+
+  function localizedStepDescription(step, language) {
+    if (language !== "bn") return step.description;
+    const description = step.description;
+    let match = description.match(/^Set ([A-Za-z_]\w*) to (.+)\.$/);
+    if (match) return match[1] + "-এর মান " + match[2] + " করা হলো।";
+    match = description.match(/^Update ([A-Za-z_]\w*) to (.+)\.$/);
+    if (match) return match[1] + "-এর মান " + match[2] + " হলো।";
+    match = description.match(/^Output displays (.*)\.$/);
+    if (match) return "এই লাইন output-এ " + match[1] + " দেখায়।";
+    match = description.match(/^Loop iteration (\d+): (.+)\.$/);
+    if (match) return "Loop-এর " + match[1] + "তম iteration: " + match[2] + "।";
+    match = description.match(/^(?:Loop condition is false|while condition is false)/);
+    if (match) return "Loop-এর condition মিথ্যা হয়েছে; loop শেষ।";
+    match = description.match(/^Loop finished after (\d+) statically known iteration\(s\); exit the loop\.$/);
+    if (match) return "নির্ধারিত " + match[1] + "টি iteration শেষে loop থেকে বের হচ্ছে।";
+    match = description.match(/^while condition is true; begin iteration (\d+)\.$/);
+    if (match) return "while-এর condition সত্য; " + match[1] + "তম iteration শুরু হচ্ছে।";
+    if (/^while condition is false/.test(description)) return "while-এর condition মিথ্যা হয়েছে; loop থেকে বের হচ্ছে।";
+    if (/Condition is true/.test(description)) return "শর্ত সত্য; if branch-এর ভেতরে যাচ্ছে।";
+    if (/Condition is false/.test(description)) return "শর্ত মিথ্যা; এই branch বাদ যাচ্ছে।";
+    if (/^Return /.test(description)) return "এই লাইন function থেকে value ফেরত দেয়।";
+    if (/^The loop has /.test(description)) return "Loop-এর iteration সংখ্যা নির্দিষ্টভাবে হিসাব করা হয়েছে।";
+    return "এই ধাপটি সীমিত local tracer-এর নিয়ম অনুযায়ী হিসাব করা হয়েছে; এটি native execution নয়।";
+  }
+
+  function renderVisualizerSource(sourceLines, activeLine) {
+    const sourceView = document.querySelector("#line-source-view");
+    if (!sourceView) return;
+    sourceView.innerHTML = sourceLines.map(function (line, index) {
+      const number = index + 1;
+      const isLoop = /^\s*(?:for|while)\b/.test(line);
+      const isBranch = /^\s*(?:if|elif|else\s+if|else)\b/.test(line);
+      const marker = isLoop ? "↻" : isBranch ? "◇" : "";
+      const active = number === activeLine;
+      return '<span class="line-source-row' + (active ? " is-active" : "") + '"' + (active ? ' aria-current="step"' : "") + '><b>' +
+        (active ? "▶" : marker) + '</b><i>' + number + '</i><code>' + escapeVisualizerHtml(line || " ") + '</code></span>';
+    }).join("");
+    const active = sourceView.querySelector(".is-active");
+    if (active && typeof active.scrollIntoView === "function") active.scrollIntoView({ block: "nearest" });
+  }
+
+  function renderExecutionVisualizer() {
+    const counter = document.querySelector("#line-step-counter");
+    if (!counter) return;
+    const language = visualizerLanguage();
+    const step = visualizerSteps[visualizerIndex];
+    const sourceLines = document.querySelector("#debug-code").value.split(/\r?\n/);
+    renderVisualizerSource(sourceLines, step ? step.line : 0);
+    counter.textContent = (language === "bn" ? "ধাপ " : "Step ") +
+      (step ? visualizerIndex + 1 : 0) + " / " + visualizerSteps.length;
+    document.querySelector("#line-prev").disabled = !step || visualizerIndex <= 0;
+    document.querySelector("#line-next").disabled = !!step && visualizerIndex >= visualizerSteps.length - 1;
+    document.querySelector("#line-play").textContent = visualizerTimer
+      ? "Pause"
+      : "Auto Play";
+    document.querySelector("#line-play").disabled = !visualizerTimer && !!step && visualizerIndex >= visualizerSteps.length - 1;
+    document.querySelector("#line-transition").textContent = step
+      ? transitionFor(step, step.next, language)
+      : (language === "bn" ? "এখনো কোনো transition নেই।" : "No transition yet.");
+    document.querySelector("#line-explanation").textContent = step
+      ? localizedStepDescription(step, language)
+      : (language === "bn" ? "Trace তৈরি করলে প্রতিটি ধাপের ব্যাখ্যা দেখা যাবে।" : "Build a trace to see a step explanation.");
+    const variableList = document.querySelector("#line-variable-list");
+    const variables = step ? Object.keys(step.values).sort() : [];
+    variableList.innerHTML = variables.length
+      ? variables.map(function (name) {
+        return "<div><dt>" + escapeVisualizerHtml(name) + "</dt><dd>" +
+          escapeVisualizerHtml(JSON.stringify(step.values[name])) + "</dd></div>";
+      }).join("")
+      : '<p class="flow-empty">' + (language === "bn" ? "এই ধাপে কোনো পরিচিত variable value নেই।" : "No known variable values at this step.") + "</p>";
+    document.querySelector("#line-output").textContent = step && step.output.length
+      ? step.output.join("\n")
+      : (language === "bn" ? "এখনো কোনো output নেই।" : "No output yet.");
+  }
+
+  let visualizerSteps = [];
+  let visualizerIndex = -1;
+  let visualizerTimer = null;
+
+  function pauseVisualizer() {
+    window.clearInterval(visualizerTimer);
+    visualizerTimer = null;
+  }
+
+  function invalidateExecutionVisualizer(message) {
+    pauseVisualizer();
+    visualizerSteps = [];
+    visualizerIndex = -1;
+    document.querySelector("#line-visualizer-status").textContent = message ||
+      (visualizerLanguage() === "bn" ? "Source পরিবর্তিত হয়েছে। নতুন trace তৈরি করতে Next Step চাপুন।" : "Source changed. Select Next Step to build a new trace.");
+    document.querySelector("#line-visualizer-status").className = "line-visualizer-status";
+    renderExecutionVisualizer();
+  }
+
+  function buildExecutionTrace() {
+    pauseVisualizer();
+    const code = document.querySelector("#debug-code").value;
+    try {
+      visualizerSteps = generateExecutionSteps(code, document.querySelector("#debug-language").value);
+      visualizerIndex = 0;
+      document.querySelector("#line-visualizer-status").textContent = visualizerLanguage() === "bn"
+        ? "Local trace তৈরি হয়েছে। Source code execute করা হয়নি।"
+        : "Local trace ready. Source code was not executed.";
+      document.querySelector("#line-visualizer-status").className = "line-visualizer-status success";
+      renderExecutionVisualizer();
+      return true;
+    } catch (error) {
+      visualizerSteps = [];
+      visualizerIndex = -1;
+      document.querySelector("#line-visualizer-status").textContent =
+        (error && error.message ? error.message : "The source could not be traced.") + " No execution result was generated.";
+      document.querySelector("#line-visualizer-status").className = "line-visualizer-status error";
+      renderExecutionVisualizer();
+      return false;
+    }
+  }
+
+  function stepVisualizer(delta) {
+    if (!visualizerSteps.length) {
+      if (!buildExecutionTrace()) return;
+      if (delta > 0) return;
+    }
+    visualizerIndex = Math.max(0, Math.min(visualizerSteps.length - 1, visualizerIndex + delta));
+    renderExecutionVisualizer();
+  }
+
+  function toggleVisualizerPlayback() {
+    if (visualizerTimer) {
+      pauseVisualizer();
+      renderExecutionVisualizer();
+      return;
+    }
+    if (!visualizerSteps.length && !buildExecutionTrace()) return;
+    if (visualizerIndex >= visualizerSteps.length - 1) visualizerIndex = 0;
+    renderExecutionVisualizer();
+    visualizerTimer = window.setInterval(function () {
+      if (visualizerIndex >= visualizerSteps.length - 1) {
+        pauseVisualizer();
+      } else {
+        visualizerIndex += 1;
+      }
+      renderExecutionVisualizer();
+    }, 850);
+    renderExecutionVisualizer();
+  }
+
+  document.querySelector("#debug-code").addEventListener("input", function () {
+    invalidateExecutionVisualizer();
+  });
+  document.querySelector("#debug-language").addEventListener("change", function () {
+    invalidateExecutionVisualizer(visualizerLanguage() === "bn" ? "Language পরিবর্তিত হয়েছে। নতুন trace তৈরি করতে Next Step চাপুন।" : "Language changed. Select Next Step to build a new trace.");
+  });
+  document.querySelector("#line-next").addEventListener("click", function () { stepVisualizer(1); });
+  document.querySelector("#line-prev").addEventListener("click", function () { stepVisualizer(-1); });
+  document.querySelector("#line-play").addEventListener("click", toggleVisualizerPlayback);
+  document.querySelector("#line-reset").addEventListener("click", function () {
+    pauseVisualizer();
+    if (visualizerSteps.length) {
+      visualizerIndex = 0;
+      renderExecutionVisualizer();
+    } else {
+      buildExecutionTrace();
+    }
+  });
+  window.addEventListener("bugnex-explanation-language-change", renderExecutionVisualizer);
+
   window.CodeBugDebugger = {
     analyze: analyze,
     analyzeCodeStructure: analyzeCodeStructure,
+    generateExecutionSteps: generateExecutionSteps,
+    invalidateExecutionVisualizer: invalidateExecutionVisualizer,
     levels: Object.keys(levelOrder)
   };
 })();

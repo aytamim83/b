@@ -228,6 +228,41 @@ int main() {
             <label id="share-link-fallback-wrap" class="share-link-fallback hidden" for="share-link-fallback">Clipboard unavailable — copy this link manually<input id="share-link-fallback" type="text" readonly></label>
           </div>
           <div id="debug-results" aria-live="polite"></div>
+          <section class="line-visualizer panel" id="line-visualizer" aria-labelledby="line-visualizer-title">
+            <div class="panel-heading">
+              <div><p class="eyebrow">LOCAL, BOUNDED TRACE</p><h2 id="line-visualizer-title">Line Execution Visualizer</h2><p class="line-visualizer-subtitle">Step through supported C, C++, Python, and Java code. Source is analyzed locally; it is not executed here.</p></div>
+              <span class="local-badge"><i></i> NO CODE EXECUTION</span>
+            </div>
+            <div class="line-visualizer-controls">
+              <button class="small-button" id="line-prev" type="button" disabled>Prev Step</button>
+              <button class="button button-primary" id="line-next" type="button">Next Step <span>→</span></button>
+              <button class="small-button" id="line-play" type="button">Auto Play</button>
+              <button class="small-button" id="line-reset" type="button">Reset</button>
+              <span class="line-step-counter" id="line-step-counter" aria-live="polite">Step 0 / 0</span>
+            </div>
+            <p class="line-visualizer-status" id="line-visualizer-status" aria-live="polite">Choose a supported snippet, then select Next Step to build its local trace.</p>
+            <div class="line-transition" id="line-transition" role="status">No transition yet.</div>
+            <div class="line-visualizer-workspace">
+              <article class="line-source-card">
+                <h3>Source code</h3>
+                <pre class="line-source-view" id="line-source-view" aria-label="Source code with the current execution line highlighted"></pre>
+              </article>
+              <aside class="line-snapshot">
+                <section>
+                  <h3>Variable state</h3>
+                  <dl class="line-variable-list" id="line-variable-list"><p class="flow-empty">Values appear when a trace step is selected.</p></dl>
+                </section>
+                <section>
+                  <h3>Program output</h3>
+                  <pre class="line-output" id="line-output">No output yet.</pre>
+                </section>
+                <section>
+                  <h3>What happens on this line</h3>
+                  <p class="line-explanation" id="line-explanation">Build a trace to see a step explanation.</p>
+                </section>
+              </aside>
+            </div>
+          </section>
         </section>
 
         <section class="view-panel" id="view-code-flow" data-title="Code flow lab">
@@ -409,7 +444,7 @@ int main(void) {
     <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
   </div>
   <script src="js/database.js"></script>
-  <script src="js/debugger.js?v=8"></script>
+  <script src="js/debugger.js?v=9"></script>
   <script src="js/challenges.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="js/supabase.js"></script>

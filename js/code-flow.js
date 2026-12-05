@@ -391,8 +391,20 @@
               const outcome = execute(node.body, local);
               if (outcome && outcome.returned) return outcome;
             }
+            if (py) {
+              record(node, "Loop finished after " + values.length + " statically known iteration(s); exit the loop.", local);
+            } else {
+              const cHeader = text.match(/^for\s*\(\s*(?:(?:int|long|short|size_t|auto)\s+)?([A-Za-z_]\w*)\s*=\s*(.+?);\s*\1\s*(<=|<|>=|>)\s*(.+?);\s*(?:(?:\+\+\s*\1|\1\s*\+\+|\1\s*--|--\s*\1|\1\s*\+=\s*\d+))\s*\)$/);
+              const decrement = /--/.test(text);
+              const increment = decrement ? -1 : Number((text.match(/\+=\s*(\d+)/) || [])[1] || 1);
+              const exitValue = values.length
+                ? Number(values[values.length - 1]) + increment
+                : Number(evalExpression(cHeader[2], local));
+              local[variable] = exitValue;
+              record(node, "Loop condition is false (" + variable + " = " + exitValue + "); exit the loop.", local);
+            }
           } else {
-            const condition = text.replace(/^while\s*\(?/, "").replace(/\)?\s*\{\s*$/, "").replace(/:\s*$/, "");
+            const condition = text.replace(/^while\s*\(?/, "").replace(/\)?\s*$/, "").replace(/:\s*$/, "");
             let iterations = 0;
             while (evalExpression(condition, local)) {
               if (++iterations > 100) throw new Error("while-loops are limited to 100 iterations.");
