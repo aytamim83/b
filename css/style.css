@@ -1226,13 +1226,16 @@ html[data-theme="light"] .line-source-row.is-active { color: #102c37; }
 .local-reset-panel, .feedback-card { margin-top: 14px; padding: 18px; }
 .local-reset-panel .panel-heading, .feedback-card .panel-heading { align-items: center; gap: 10px; }
 .local-reset-panel .backup-warning { max-width: 720px; margin: 0 0 12px; }
+.feedback-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; margin-top: 10px; }
+.feedback-fields > label { display: grid; min-width: 0; gap: 5px; color: var(--muted); font-size: 9px; }
 .feedback-card > label { margin-top: 10px; }
-.feedback-card textarea { min-height: 110px; resize: vertical; line-height: 1.6; }
+.feedback-card textarea { min-height: 110px; padding: 10px 12px; resize: vertical; line-height: 1.6; }
 .feedback-card .feedback-draft-option { display: flex; align-items: center; gap: 7px; color: var(--muted); }
 .feedback-card .feedback-draft-option input { accent-color: var(--cyan); }
-.feedback-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; margin-top: 12px; }
+.feedback-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+.feedback-actions > * { max-width: 100%; box-sizing: border-box; }
 .feedback-actions .text-link { font-size: 9px; overflow-wrap: anywhere; }
-.feedback-actions .button { max-width: 100%; white-space: normal; text-align: center; overflow-wrap: anywhere; }
+.feedback-actions .button, .feedback-actions .small-button { min-height: 39px; padding: 0 15px; white-space: normal; text-align: center; overflow-wrap: anywhere; }
 .feedback-card .local-tool-status { margin-top: 9px; }
 @media (max-width: 760px) {
   .saved-snippets { grid-template-columns: minmax(0, 1fr) auto; }
@@ -1243,12 +1246,12 @@ html[data-theme="light"] .line-source-row.is-active { color: #102c37; }
 @media (max-width: 520px) {
   .quick-samples > strong { flex: 1 1 100%; }
   .quick-samples .small-button { flex: 1 1 auto; }
+  .feedback-fields { grid-template-columns: minmax(0, 1fr); }
   .saved-snippets { grid-template-columns: minmax(0, 1fr) minmax(0, auto); }
   .saved-snippets input, .saved-snippets select { min-width: 0; }
   .line-visualizer-tools { align-items: flex-start; }
   .line-visualizer-tools .explanation-language { max-width: 100%; }
   .step-shortcuts { width: 100%; }
-  .feedback-actions > * { max-width: 100%; }
   .editor-toolbar { flex-wrap: wrap; padding-top: 7px; padding-bottom: 7px; }
 }
 
