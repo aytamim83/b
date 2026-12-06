@@ -1206,6 +1206,52 @@ html[data-theme="light"] .line-source-row.is-active { color: #102c37; }
 @media (max-width: 760px) { .line-visualizer-workspace { grid-template-columns: 1fr; } }
 @media (max-width: 520px) { .line-step-counter { width: 100%; margin: 3px 0 0; } }
 
+.quick-samples, .saved-snippets, .line-visualizer-tools, .feedback-card, .feedback-actions, .local-reset-panel { max-width: 100%; min-width: 0; box-sizing: border-box; }
+.quick-samples { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin: 0 0 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 9px; background: rgba(15, 22, 38, .8); }
+.quick-samples > strong { margin-right: 4px; color: var(--text); font-size: 9px; }
+.saved-snippets { display: grid; grid-template-columns: minmax(120px, 1fr) auto minmax(150px, 1.4fr) auto auto; align-items: end; gap: 8px; margin: 0 0 10px; padding: 11px 12px; }
+.saved-snippets label, .feedback-card > label { display: grid; min-width: 0; gap: 5px; color: var(--muted); font-size: 9px; }
+.saved-snippets input, .saved-snippets select, .feedback-card input:not([type="checkbox"]), .feedback-card select, .feedback-card textarea { width: 100%; max-width: 100%; min-width: 0; padding: 8px 9px; border: 1px solid var(--border); border-radius: 6px; color: var(--text); background: var(--surface-2); font-size: 10px; box-sizing: border-box; }
+.saved-snippets select option { color: var(--text); background: var(--surface); }
+.saved-snippets .local-tool-status { grid-column: 1 / -1; }
+.editor-font-controls { display: flex; gap: 4px; }
+.local-tool-status { min-height: 1em; margin: 0; color: var(--green); font-size: 9px; line-height: 1.5; }
+.local-tool-status.error { color: #ff9aab; }
+.line-visualizer-tools { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 8px 14px; padding: 10px 0 2px; }
+.line-visualizer-tools .explanation-language { align-items: center; }
+.line-visualizer-tools .explanation-language > span { padding: 0 5px; color: var(--muted); font-size: 9px; }
+.step-shortcuts { margin: 0; color: var(--muted); font-size: 9px; line-height: 1.6; }
+.step-shortcuts kbd { padding: 2px 5px; border: 1px solid var(--border-strong); border-radius: 4px; color: var(--text); background: var(--surface-2); font: 9px var(--font-mono); }
+#trace-copy-status { margin-top: 5px; }
+.local-reset-panel, .feedback-card { margin-top: 14px; padding: 18px; }
+.local-reset-panel .panel-heading, .feedback-card .panel-heading { align-items: center; gap: 10px; }
+.local-reset-panel .backup-warning { max-width: 720px; margin: 0 0 12px; }
+.feedback-card > label { margin-top: 10px; }
+.feedback-card textarea { min-height: 110px; resize: vertical; line-height: 1.6; }
+.feedback-card .feedback-draft-option { display: flex; align-items: center; gap: 7px; color: var(--muted); }
+.feedback-card .feedback-draft-option input { accent-color: var(--cyan); }
+.feedback-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; margin-top: 12px; }
+.feedback-actions .text-link { font-size: 9px; overflow-wrap: anywhere; }
+.feedback-actions .button { max-width: 100%; white-space: normal; text-align: center; overflow-wrap: anywhere; }
+.feedback-card .local-tool-status { margin-top: 9px; }
+@media (max-width: 760px) {
+  .saved-snippets { grid-template-columns: minmax(0, 1fr) auto; }
+  .saved-snippets label:nth-of-type(2) { grid-column: 1 / -1; }
+  .saved-snippets .local-tool-status { grid-column: 1 / -1; }
+  .quick-samples { align-items: flex-start; }
+}
+@media (max-width: 520px) {
+  .quick-samples > strong { flex: 1 1 100%; }
+  .quick-samples .small-button { flex: 1 1 auto; }
+  .saved-snippets { grid-template-columns: minmax(0, 1fr) minmax(0, auto); }
+  .saved-snippets input, .saved-snippets select { min-width: 0; }
+  .line-visualizer-tools { align-items: flex-start; }
+  .line-visualizer-tools .explanation-language { max-width: 100%; }
+  .step-shortcuts { width: 100%; }
+  .feedback-actions > * { max-width: 100%; }
+  .editor-toolbar { flex-wrap: wrap; padding-top: 7px; padding-bottom: 7px; }
+}
+
 .interview-setup { margin-bottom: 14px; }
 .interview-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .interview-filters select { width: 100%; }

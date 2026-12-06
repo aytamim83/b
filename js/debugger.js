@@ -1202,6 +1202,29 @@
     renderExecutionVisualizer();
   }
 
+  function getExecutionVisualizerSnapshot() {
+    const step = visualizerSteps[visualizerIndex];
+    return {
+      language: visualizerLanguage(),
+      source: document.querySelector("#debug-code").value,
+      step: step ? visualizerIndex + 1 : 0,
+      totalSteps: visualizerSteps.length,
+      activeLine: step ? step.line : null,
+      variables: step ? step.values : {},
+      output: step ? step.output : [],
+      explanation: step ? localizedStepDescription(step, visualizerLanguage()) : "",
+      trace: visualizerSteps.map(function (frame, index) {
+        return {
+          step: index + 1,
+          line: frame.line,
+          variables: frame.values,
+          output: frame.output,
+          explanation: localizedStepDescription(frame, visualizerLanguage())
+        };
+      })
+    };
+  }
+
   function toggleVisualizerPlayback() {
     if (visualizerTimer) {
       pauseVisualizer();
@@ -1240,6 +1263,19 @@
       buildExecutionTrace();
     }
   });
+  document.addEventListener("keydown", function (event) {
+    const target = event.target;
+    if (!document.querySelector("#view-debugger").classList.contains("active") ||
+        event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented ||
+        (target.closest && target.closest("input, textarea, select, [contenteditable='true']"))) return;
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      stepVisualizer(1);
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      stepVisualizer(-1);
+    }
+  });
   window.addEventListener("bugnex-explanation-language-change", renderExecutionVisualizer);
 
   window.CodeBugDebugger = {
@@ -1247,6 +1283,7 @@
     analyzeCodeStructure: analyzeCodeStructure,
     generateExecutionSteps: generateExecutionSteps,
     invalidateExecutionVisualizer: invalidateExecutionVisualizer,
+    getExecutionVisualizerSnapshot: getExecutionVisualizerSnapshot,
     levels: Object.keys(levelOrder)
   };
 })();

@@ -637,6 +637,9 @@
   window.addEventListener("storage", function (event) {
     if (event.key === "bugnex-explanation-language" && frames.length) render();
   });
+  window.addEventListener("bugnex-explanation-language-change", function () {
+    if (frames.length) render();
+  });
 
   window.BugNexCodeFlow = { trace: trace, load: startTrace };
   $("#flow-code").value = starters.c;
